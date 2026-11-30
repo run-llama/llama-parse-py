@@ -51,11 +51,18 @@ class GroundingIDLineWord(BaseModel):
     span: List[object]
     """`[start, end)` UTF-8 byte span in the complete source property string"""
 
+    char_geometry: Optional[Literal["glyph_advances"]] = None
+    """
+    Set to 'glyph_advances' when supplied glyph advances positioned every character
+    box. An absent marker leaves the positioning method unknown. Older outputs can
+    omit it, and joined words can combine glyph-positioned and interpolated boxes.
+    """
+
     chars: Optional[List[GroundingIDLineWordChar]] = None
     """
     Per-character grounding within the word, present when `granular_bboxes` includes
-    'char' (Agentic Plus only). Each box is an even split of the word box across the
-    word's characters.
+    'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+    otherwise they divide the word box evenly.
     """
 
 
@@ -107,11 +114,18 @@ class GroundingLabelLineWord(BaseModel):
     span: List[object]
     """`[start, end)` UTF-8 byte span in the complete source property string"""
 
+    char_geometry: Optional[Literal["glyph_advances"]] = None
+    """
+    Set to 'glyph_advances' when supplied glyph advances positioned every character
+    box. An absent marker leaves the positioning method unknown. Older outputs can
+    omit it, and joined words can combine glyph-positioned and interpolated boxes.
+    """
+
     chars: Optional[List[GroundingLabelLineWordChar]] = None
     """
     Per-character grounding within the word, present when `granular_bboxes` includes
-    'char' (Agentic Plus only). Each box is an even split of the word box across the
-    word's characters.
+    'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+    otherwise they divide the word box evenly.
     """
 
 
@@ -163,11 +177,18 @@ class GroundingValueLineWord(BaseModel):
     span: List[object]
     """`[start, end)` UTF-8 byte span in the complete source property string"""
 
+    char_geometry: Optional[Literal["glyph_advances"]] = None
+    """
+    Set to 'glyph_advances' when supplied glyph advances positioned every character
+    box. An absent marker leaves the positioning method unknown. Older outputs can
+    omit it, and joined words can combine glyph-positioned and interpolated boxes.
+    """
+
     chars: Optional[List[GroundingValueLineWordChar]] = None
     """
     Per-character grounding within the word, present when `granular_bboxes` includes
-    'char' (Agentic Plus only). Each box is an even split of the word box across the
-    word's characters.
+    'char' (Agentic Plus only). Boxes follow the glyph advances when available,
+    otherwise they divide the word box evenly.
     """
 
 
