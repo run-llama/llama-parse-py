@@ -30,6 +30,7 @@ __all__ = [
     "ItemsPage",
     "ItemsPageStructuredResultPage",
     "ItemsPageStructuredResultPageItem",
+    "ItemsPageStructuredResultPageParseConcern",
     "ItemsPageStructuredResultPageRevision",
     "ItemsPageStructuredResultPageRevisionRevisionBbox",
     "ItemsPageStructuredResultPageRevisionTargetBbox",
@@ -212,6 +213,17 @@ ItemsPageStructuredResultPageItem: TypeAlias = Annotated[
 ]
 
 
+class ItemsPageStructuredResultPageParseConcern(BaseModel):
+    details: str
+    """Human-readable details about the concern"""
+
+    type: str
+    """Type of parse concern (e.g.
+
+    header_value_type_mismatch, inconsistent_row_cell_count)
+    """
+
+
 class ItemsPageStructuredResultPageRevisionRevisionBbox(BaseModel):
     """Bounding box of the printed revision balloon"""
 
@@ -324,6 +336,12 @@ class ItemsPageStructuredResultPage(BaseModel):
 
     success: Literal[True]
     """Success indicator"""
+
+    parse_concerns: Optional[List[ItemsPageStructuredResultPageParseConcern]] = None
+    """Quality concerns about page content outside any table (e.g.
+
+    struck_text_not_marked, page_rows_not_in_output); absent when none were found
+    """
 
     revisions: Optional[List[ItemsPageStructuredResultPageRevision]] = None
     """Extracted revisions and comments on the page"""
