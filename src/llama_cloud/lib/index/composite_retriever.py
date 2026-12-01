@@ -8,7 +8,7 @@ from llama_index.core.schema import TextNode, QueryBundle, NodeWithScore
 from llama_index.core.constants import DEFAULT_PROJECT_NAME
 from llama_index.core.base.base_retriever import BaseRetriever
 
-from llama_cloud import LlamaCloud, AsyncLlamaCloud, omit
+from llama_cloud import Omit, LlamaCloud, AsyncLlamaCloud, omit
 from llama_cloud.types import (
     Retriever,
     ReRankConfigParam,
@@ -17,6 +17,7 @@ from llama_cloud.types import (
     CompositeRetrievalMode,
     RetrieverPipelineParam,
 )
+from llama_cloud._utils import is_given
 from llama_cloud.types.composite_retrieval_result import Node
 
 from .base import LlamaCloudIndex
@@ -83,9 +84,9 @@ class LlamaCloudCompositeRetriever(BaseRetriever):
         self.retriever = retriever
 
         # composite retrieval params
-        self._mode = mode if mode is not None else omit
-        self._rerank_top_n = rerank_top_n if rerank_top_n is not None else omit
-        self._rerank_config = rerank_config if rerank_config is not None else omit
+        self._mode: CompositeRetrievalMode | Omit = mode if mode is not None else omit
+        self._rerank_top_n: int | Omit = rerank_top_n if rerank_top_n is not None else omit
+        self._rerank_config: ReRankConfigParam | Omit = rerank_config if rerank_config is not None else omit
 
         super().__init__(  # type: ignore
             callback_manager=kwargs.get("callback_manager"),
@@ -191,33 +192,35 @@ class LlamaCloudCompositeRetriever(BaseRetriever):
         rerank_top_n: Optional[int] = None,
         rerank_config: Optional[ReRankConfigParam] = None,
     ) -> List[NodeWithScore]:
-        mode = mode if mode is not None else self._mode  # type: ignore
-
-        rerank_top_n = rerank_top_n if rerank_top_n is not None else self._rerank_top_n  # type: ignore
-        rerank_config = (
-            rerank_config if rerank_config is not None else self._rerank_config  # type: ignore
+        resolved_mode: CompositeRetrievalMode | Omit = mode if mode is not None else self._mode
+        resolved_rerank_top_n: int | Omit = rerank_top_n if rerank_top_n is not None else self._rerank_top_n
+        resolved_rerank_config: ReRankConfigParam | Omit = (
+            rerank_config if rerank_config is not None else self._rerank_config
         )
 
         # Inject rerank_top_n into rerank_config if specified
-        if rerank_top_n is not None:
-            if rerank_config is None:
-                rerank_config = ReRankConfigParam(top_n=rerank_top_n)
+        if is_given(resolved_rerank_top_n):
+            if not is_given(resolved_rerank_config):
+                resolved_rerank_config = ReRankConfigParam(top_n=resolved_rerank_top_n)
             else:
                 # Update existing rerank_config with top_n
-                rerank_config = ReRankConfigParam(top_n=rerank_top_n, type=rerank_config.get("type", "system_default"))
+                resolved_rerank_config = ReRankConfigParam(
+                    top_n=resolved_rerank_top_n,
+                    type=resolved_rerank_config.get("type", "system_default"),
+                )
 
         if self._persisted:
             result = self._client.retrievers.retriever.search(
                 retriever_id=self.retriever.id,
-                mode=mode,  # type: ignore
-                rerank_config=rerank_config,  # type: ignore
+                mode=resolved_mode,
+                rerank_config=resolved_rerank_config,
                 query=query_bundle.query_str,
             )
         else:
             result = self._client.retrievers.search(
                 project_id=self.project.id,
-                mode=mode,  # type: ignore
-                rerank_config=rerank_config,  # type: ignore
+                mode=resolved_mode,
+                rerank_config=resolved_rerank_config,
                 query=query_bundle.query_str,
                 pipelines=self.retriever.pipelines,  # type: ignore
             )
@@ -235,33 +238,35 @@ class LlamaCloudCompositeRetriever(BaseRetriever):
         rerank_top_n: Optional[int] = None,
         rerank_config: Optional[ReRankConfigParam] = None,
     ) -> List[NodeWithScore]:
-        mode = mode if mode is not None else self._mode  # type: ignore
-
-        rerank_top_n = rerank_top_n if rerank_top_n is not None else self._rerank_top_n  # type: ignore
-        rerank_config = (
-            rerank_config if rerank_config is not None else self._rerank_config  # type: ignore
+        resolved_mode: CompositeRetrievalMode | Omit = mode if mode is not None else self._mode
+        resolved_rerank_top_n: int | Omit = rerank_top_n if rerank_top_n is not None else self._rerank_top_n
+        resolved_rerank_config: ReRankConfigParam | Omit = (
+            rerank_config if rerank_config is not None else self._rerank_config
         )
 
         # Inject rerank_top_n into rerank_config if specified
-        if rerank_top_n is not None:
-            if rerank_config is None:
-                rerank_config = ReRankConfigParam(top_n=rerank_top_n)
+        if is_given(resolved_rerank_top_n):
+            if not is_given(resolved_rerank_config):
+                resolved_rerank_config = ReRankConfigParam(top_n=resolved_rerank_top_n)
             else:
                 # Update existing rerank_config with top_n
-                rerank_config = ReRankConfigParam(top_n=rerank_top_n, type=rerank_config.get("type", "system_default"))
+                resolved_rerank_config = ReRankConfigParam(
+                    top_n=resolved_rerank_top_n,
+                    type=resolved_rerank_config.get("type", "system_default"),
+                )
 
         if self._persisted:
             result = await self._aclient.retrievers.retriever.search(
                 retriever_id=self.retriever.id,
-                mode=mode,  # type: ignore
-                rerank_config=rerank_config,  # type: ignore
+                mode=resolved_mode,
+                rerank_config=resolved_rerank_config,
                 query=query_bundle.query_str,
             )
         else:
             result = await self._aclient.retrievers.search(
                 project_id=self.project.id,
-                mode=mode,  # type: ignore
-                rerank_config=rerank_config,  # type: ignore
+                mode=resolved_mode,
+                rerank_config=resolved_rerank_config,
                 query=query_bundle.query_str,
                 pipelines=self.retriever.pipelines,  # type: ignore [arg-type]
             )
