@@ -522,7 +522,7 @@ class ProcessingOptionsAutoModeConfigurationParsingConf(BaseModel):
     tier: Optional[Literal["agentic", "agentic_plus", "cost_effective", "fast"]] = None
     """Override the parsing tier for matched pages. Must be paired with version"""
 
-    version: Union[Literal["latest", "2026-11-30", "2026-11-12"], str, None] = None
+    version: Union[Literal["latest", "2026-11-30"], str, None] = None
     """Version for the override tier.
 
     Required when `tier` is set. Use `latest`, or pin one of that tier's dated
@@ -530,7 +530,7 @@ class ProcessingOptionsAutoModeConfigurationParsingConf(BaseModel):
 
     Current `latest` by tier:
 
-    - `fast`: `2026-11-12`
+    - `fast`: `2026-11-30`
     - `cost_effective`: `2026-11-30`
     - `agentic`: `2026-11-30`
     - `agentic_plus`: `2026-11-30`
@@ -848,14 +848,14 @@ class ParseV2Parameters(BaseModel):
     highest accuracy)
     """
 
-    version: Union[Literal["latest", "2026-11-30", "2026-11-12"], str]
+    version: Union[Literal["latest", "2026-11-30"], str]
     """Version for the selected tier.
 
     Use `latest`, or pin one of that tier's dated versions.
 
     Current `latest` by tier:
 
-    - `fast`: `2026-11-12`
+    - `fast`: `2026-11-30`
     - `cost_effective`: `2026-11-30`
     - `agentic`: `2026-11-30`
     - `agentic_plus`: `2026-11-30`
