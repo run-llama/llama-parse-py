@@ -73,6 +73,7 @@ class TestParsing:
                     "detect_sub_tables_in_sheets": True,
                     "force_formula_computation_in_sheets": True,
                     "include_hidden_sheets": True,
+                    "max_rows_per_table": 50,
                 },
             },
             output_options={
@@ -536,6 +537,7 @@ class TestAsyncParsing:
                     "detect_sub_tables_in_sheets": True,
                     "force_formula_computation_in_sheets": True,
                     "include_hidden_sheets": True,
+                    "max_rows_per_table": 50,
                 },
             },
             output_options={

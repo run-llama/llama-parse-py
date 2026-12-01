@@ -160,6 +160,15 @@ class InputOptionsSpreadsheet(BaseModel):
     By default, hidden sheets are skipped
     """
 
+    max_rows_per_table: Optional[int] = None
+    """Split the table of a sheet that has more rows than this number.
+
+    The sheet then comes back as several consecutive result pages, in row order.
+    Each page holds a table of at most this many rows, and each page after the first
+    starts with the sheet's first row again as its header, which counts as one of
+    the rows. Unset leaves a sheet on one page unless it is very long
+    """
+
 
 class InputOptions(BaseModel):
     """Format-specific options (HTML, PDF, spreadsheet, presentation).
