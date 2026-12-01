@@ -48,7 +48,7 @@ class ParsingCreateParams(TypedDict, total=False):
     highest accuracy)
     """
 
-    version: Required[Union[Literal["latest", "2026-11-30"], str]]
+    version: Required[Union[Literal["latest", "2026-12-01", "2026-11-30"], str]]
     """Version for the selected tier.
 
     Use `latest`, or pin one of that tier's dated versions.
@@ -56,8 +56,8 @@ class ParsingCreateParams(TypedDict, total=False):
     Current `latest` by tier:
 
     - `fast`: `2026-11-30`
-    - `cost_effective`: `2026-11-30`
-    - `agentic`: `2026-11-30`
+    - `cost_effective`: `2026-12-01`
+    - `agentic`: `2026-12-01`
     - `agentic_plus`: `2026-11-30`
 
     Full list: `GET /api/v2/parse/versions`.
@@ -648,7 +648,7 @@ class ProcessingOptionsAutoModeConfigurationParsingConf(TypedDict, total=False):
     tier: Optional[Literal["agentic", "agentic_plus", "cost_effective", "fast"]]
     """Override the parsing tier for matched pages. Must be paired with version"""
 
-    version: Union[Literal["latest", "2026-11-30"], str, None]
+    version: Union[Literal["latest", "2026-12-01", "2026-11-30"], str, None]
     """Version for the override tier.
 
     Required when `tier` is set. Use `latest`, or pin one of that tier's dated
@@ -657,8 +657,8 @@ class ProcessingOptionsAutoModeConfigurationParsingConf(TypedDict, total=False):
     Current `latest` by tier:
 
     - `fast`: `2026-11-30`
-    - `cost_effective`: `2026-11-30`
-    - `agentic`: `2026-11-30`
+    - `cost_effective`: `2026-12-01`
+    - `agentic`: `2026-12-01`
     - `agentic_plus`: `2026-11-30`
 
     Full list: `GET /api/v2/parse/versions`.

@@ -29,6 +29,7 @@ class ParsingListVersionsResponse(BaseModel):
 
     agentic: List[
         Literal[
+            "2026-12-01",
             "2026-11-30",
             "2026-11-22",
             "2026-11-09",
@@ -154,6 +155,7 @@ class ParsingListVersionsResponse(BaseModel):
 
     cost_effective: List[
         Literal[
+            "2026-12-01",
             "2026-11-30",
             "2026-11-24",
             "2026-11-22",
