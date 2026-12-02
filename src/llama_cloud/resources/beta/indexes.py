@@ -207,6 +207,9 @@ class IndexesResource(SyncAPIResource):
         """
         Delete an index.
 
+        Also deletes the data the index exported to its destination store. Answers 409
+        when that store is not available; the index and its exported data are then kept.
+
         Args:
           extra_headers: Send extra headers
 
@@ -508,6 +511,9 @@ class AsyncIndexesResource(AsyncAPIResource):
     ) -> None:
         """
         Delete an index.
+
+        Also deletes the data the index exported to its destination store. Answers 409
+        when that store is not available; the index and its exported data are then kept.
 
         Args:
           extra_headers: Send extra headers
