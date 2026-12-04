@@ -22,6 +22,7 @@ from .._polling import (
     DEFAULT_TIMEOUT,
     BackoffStrategy,
     poll_until_complete,
+    long_poll_request_options,
     poll_until_complete_async,
 )
 from .._resource import SyncAPIResource, AsyncAPIResource
@@ -454,6 +455,22 @@ class ClassifyResource(SyncAPIResource):
                 extra_body=extra_body,
             )
 
+        def long_poll(hold: float) -> ClassifyGetResponse:
+            return self._get(
+                path_template("/api/v2/classify/{job_id}/completion", job_id=job_id),
+                options=long_poll_request_options(
+                    hold,
+                    query=maybe_transform(
+                        {"organization_id": organization_id, "project_id": project_id},
+                        classify_get_params.ClassifyGetParams,
+                    ),
+                    extra_headers=extra_headers,
+                    extra_query=extra_query,
+                    extra_body=extra_body,
+                ),
+                cast_to=ClassifyGetResponse,
+            )
+
         def is_complete(job: ClassifyGetResponse) -> bool:
             return job.status == "COMPLETED"
 
@@ -476,6 +493,7 @@ class ClassifyResource(SyncAPIResource):
             timeout=timeout,
             backoff=backoff,
             verbose=verbose,
+            long_poll_fn=long_poll,
         )
 
     def run(
@@ -976,6 +994,22 @@ class AsyncClassifyResource(AsyncAPIResource):
                 extra_body=extra_body,
             )
 
+        async def long_poll(hold: float) -> ClassifyGetResponse:
+            return await self._get(
+                path_template("/api/v2/classify/{job_id}/completion", job_id=job_id),
+                options=long_poll_request_options(
+                    hold,
+                    query=await async_maybe_transform(
+                        {"organization_id": organization_id, "project_id": project_id},
+                        classify_get_params.ClassifyGetParams,
+                    ),
+                    extra_headers=extra_headers,
+                    extra_query=extra_query,
+                    extra_body=extra_body,
+                ),
+                cast_to=ClassifyGetResponse,
+            )
+
         def is_complete(job: ClassifyGetResponse) -> bool:
             return job.status == "COMPLETED"
 
@@ -998,6 +1032,7 @@ class AsyncClassifyResource(AsyncAPIResource):
             timeout=timeout,
             backoff=backoff,
             verbose=verbose,
+            long_poll_fn=long_poll,
         )
 
     async def run(

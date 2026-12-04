@@ -1,0 +1,154 @@
+from __future__ import annotations
+
+from typing import Any, Dict, List, cast
+
+import httpx
+import pytest
+from respx import MockRouter
+
+import llama_cloud._polling as polling
+from llama_cloud import LlamaCloud, AsyncLlamaCloud
+from llama_cloud._polling import PollingError, PollingTimeoutError
+
+BASE_URL = "http://test.invalid"
+JOB_ID = "pjb-test"
+COMPLETION = f"/api/v2/parse/{JOB_ID}/completion"
+JOB = f"/api/v2/parse/{JOB_ID}"
+
+
+def _body(status: str, **extra: Any) -> Dict[str, Any]:
+    job = {"id": JOB_ID, "project_id": "prj-test", "status": status, "error_message": extra.pop("error", None)}
+    return {"job": job, **extra}
+
+
+def _answers(*bodies: Dict[str, Any]) -> List[httpx.Response]:
+    return [httpx.Response(200, json=body) for body in bodies]
+
+
+def _params(route: Any, index: int = 0) -> httpx.QueryParams:
+    """Query parameters of one request a mocked route received."""
+    return cast(httpx.Request, route.calls[index].request).url.params
+
+
+def _client() -> LlamaCloud:
+    return LlamaCloud(api_key="test", base_url=BASE_URL)
+
+
+@pytest.mark.respx(base_url=BASE_URL, assert_all_called=False)
+def test_job_end_is_read_from_the_held_request(respx_mock: MockRouter) -> None:
+    held = respx_mock.get(COMPLETION).mock(side_effect=_answers(_body("RUNNING"), _body("COMPLETED")))
+    plain = respx_mock.get(JOB).mock(side_effect=AssertionError("plain polling was not expected"))
+
+    job = _client().parsing.wait_for_completion(JOB_ID, polling_interval=0.0)
+
+    assert job.status == "COMPLETED"
+    assert held.call_count == 2
+    assert plain.call_count == 0
+    assert float(_params(held)["timeout_seconds"]) > 0
+
+
+@pytest.mark.respx(base_url=BASE_URL, assert_all_called=False)
+@pytest.mark.parametrize("failure", [httpx.Response(404, json={"detail": "Not Found"}), httpx.ConnectError("down")])
+def test_server_without_the_route_is_polled_as_before(respx_mock: MockRouter, failure: Any) -> None:
+    held = respx_mock.get(COMPLETION).mock(side_effect=[failure])
+    plain = respx_mock.get(JOB).mock(side_effect=_answers(_body("RUNNING"), _body("COMPLETED")))
+
+    job = _client().parsing.wait_for_completion(JOB_ID, polling_interval=0.0, max_interval=0.0)
+
+    assert job.status == "COMPLETED"
+    # One attempt on the route, then only plain polling.
+    assert held.call_count == 1
+    assert plain.call_count == 2
+
+
+@pytest.mark.respx(base_url=BASE_URL, assert_all_called=False)
+def test_failed_job_raises_from_the_held_request(respx_mock: MockRouter) -> None:
+    respx_mock.get(COMPLETION).mock(side_effect=_answers(_body("FAILED", error="boom")))
+
+    with pytest.raises(PollingError, match="boom"):
+        _client().parsing.wait_for_completion(JOB_ID, polling_interval=0.0)
+
+
+@pytest.mark.respx(base_url=BASE_URL, assert_all_called=False)
+def test_wait_budget_bounds_the_hold_and_ends_the_wait(respx_mock: MockRouter) -> None:
+    held = respx_mock.get(COMPLETION).mock(return_value=httpx.Response(200, json=_body("RUNNING")))
+
+    with pytest.raises(PollingTimeoutError):
+        _client().parsing.wait_for_completion(JOB_ID, polling_interval=0.01, max_interval=0.01, timeout=0.05)
+
+    holds = [float(_params(held, i)["timeout_seconds"]) for i in range(held.call_count)]
+    assert max(holds) <= 0.05
+
+
+@pytest.mark.respx(base_url=BASE_URL, assert_all_called=False)
+def test_parse_returns_the_result_of_the_held_request(respx_mock: MockRouter) -> None:
+    respx_mock.post("/api/v2/parse").mock(return_value=httpx.Response(200, json=_body("PENDING")["job"]))
+    held = respx_mock.get(COMPLETION).mock(side_effect=_answers(_body("COMPLETED", text={"pages": []})))
+    plain = respx_mock.get(JOB).mock(side_effect=AssertionError("the result was already read"))
+
+    result = _client().parsing.parse(
+        tier="fast", version="latest", source_url="https://example.com/a.pdf", expand=["text"], polling_interval=0.0
+    )
+
+    assert result.job.status == "COMPLETED"
+    assert result.text is not None
+    assert _params(held).get_list("expand") == ["text"]
+    assert plain.call_count == 0
+
+
+@pytest.mark.respx(base_url=BASE_URL, assert_all_called=False)
+def test_parse_reads_the_result_itself_after_plain_polling(respx_mock: MockRouter) -> None:
+    respx_mock.post("/api/v2/parse").mock(return_value=httpx.Response(200, json=_body("PENDING")["job"]))
+    respx_mock.get(COMPLETION).mock(return_value=httpx.Response(500, json={"detail": "no"}))
+    plain = respx_mock.get(JOB).mock(side_effect=_answers(_body("COMPLETED"), _body("COMPLETED", text={"pages": []})))
+
+    result = _client().parsing.parse(
+        tier="fast", version="latest", source_url="https://example.com/a.pdf", expand=["text"], polling_interval=0.0
+    )
+
+    assert result.text is not None
+    assert plain.call_count == 2
+    assert _params(plain, 1).get_list("expand") == ["text"]
+
+
+@pytest.mark.respx(base_url=BASE_URL, assert_all_called=False)
+async def test_async_wait_reads_the_held_request_then_falls_back(respx_mock: MockRouter) -> None:
+    held = respx_mock.get(COMPLETION).mock(
+        side_effect=[httpx.Response(200, json=_body("RUNNING")), httpx.ReadTimeout("slow")]
+    )
+    plain = respx_mock.get(JOB).mock(side_effect=_answers(_body("COMPLETED")))
+
+    client = AsyncLlamaCloud(api_key="test", base_url=BASE_URL)
+    job = await client.parsing.wait_for_completion(JOB_ID, polling_interval=0.0, max_interval=0.0)
+
+    assert job.status == "COMPLETED"
+    assert held.call_count == 2
+    assert plain.call_count == 1
+
+
+@pytest.mark.respx(base_url=BASE_URL, assert_all_called=False)
+@pytest.mark.parametrize("product", ["classify", "extract"])
+def test_classify_and_extract_wait_on_their_own_route(respx_mock: MockRouter, product: str) -> None:
+    held = respx_mock.get(f"/api/v2/{product}/job-1/completion").mock(
+        return_value=httpx.Response(200, json={"id": "job-1", "status": "COMPLETED"})
+    )
+
+    job = getattr(_client(), product).wait_for_completion("job-1", polling_interval=0.0)
+
+    assert job.status == "COMPLETED"
+    assert held.call_count == 1
+
+
+@pytest.mark.respx(base_url=BASE_URL, assert_all_called=False)
+def test_job_still_running_after_the_window_is_polled(respx_mock: MockRouter, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(polling, "LONG_POLL_WINDOW_SECONDS", 0.05)
+    held = respx_mock.get(COMPLETION).mock(return_value=httpx.Response(200, json=_body("RUNNING")))
+    plain = respx_mock.get(JOB).mock(side_effect=_answers(_body("RUNNING"), _body("COMPLETED")))
+
+    job = _client().parsing.wait_for_completion(JOB_ID, polling_interval=0.02, max_interval=0.02)
+
+    assert job.status == "COMPLETED"
+    assert held.call_count >= 1
+    assert max(float(_params(held, i)["timeout_seconds"]) for i in range(held.call_count)) <= 0.05
+    # The job ended on plain polling: the held requests stopped at the window.
+    assert plain.call_count == 2
