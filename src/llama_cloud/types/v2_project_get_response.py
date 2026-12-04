@@ -23,6 +23,9 @@ class V2ProjectGetResponse(BaseModel):
     created_at: Optional[datetime] = None
     """Creation datetime"""
 
+    external_id: Optional[str] = None
+    """Caller-assigned external tenant ID, unique within the organization."""
+
     is_default: Optional[bool] = None
     """Whether this project is the default project for its organization."""
 

@@ -28,6 +28,7 @@ class TestV2Projects:
     @parametrize
     def test_method_list_with_all_params(self, client: LlamaCloud) -> None:
         v2_project = client.v2_projects.list(
+            external_id="external_id",
             name="name",
             organization_id="organization_id",
             page_size=1,
@@ -124,6 +125,7 @@ class TestAsyncV2Projects:
     @parametrize
     async def test_method_list_with_all_params(self, async_client: AsyncLlamaCloud) -> None:
         v2_project = await async_client.v2_projects.list(
+            external_id="external_id",
             name="name",
             organization_id="organization_id",
             page_size=1,
