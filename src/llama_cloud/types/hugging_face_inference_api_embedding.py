@@ -11,7 +11,7 @@ __all__ = ["HuggingFaceInferenceAPIEmbedding"]
 
 
 class HuggingFaceInferenceAPIEmbedding(BaseModel):
-    token: Union[str, bool, None] = None
+    token: Union[bool, str, None] = None
     """Hugging Face token.
 
     Will default to the locally saved token. Pass token=False if you don’t want to
