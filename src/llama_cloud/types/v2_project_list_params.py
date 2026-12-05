@@ -9,6 +9,8 @@ __all__ = ["V2ProjectListParams"]
 
 
 class V2ProjectListParams(TypedDict, total=False):
+    external_id: Optional[str]
+
     name: Optional[str]
 
     organization_id: Optional[str]

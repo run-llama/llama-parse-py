@@ -9,7 +9,7 @@ __all__ = ["HuggingFaceInferenceAPIEmbeddingParam"]
 
 
 class HuggingFaceInferenceAPIEmbeddingParam(TypedDict, total=False):
-    token: Union[str, bool, None]
+    token: Union[bool, str, None]
     """Hugging Face token.
 
     Will default to the locally saved token. Pass token=False if you don’t want to

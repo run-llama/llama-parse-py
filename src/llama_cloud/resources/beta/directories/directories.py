@@ -88,7 +88,7 @@ class DirectoriesResource(SyncAPIResource):
 
         A connector subscription syncs into at most one directory. Creating a second one
         for the same subscription returns `409` with the existing directory's id in
-        `detail.directory_id`.
+        `detail.directory_id`. A subscription that is not in the project returns `404`.
 
         Args:
           name: Human-readable name for the directory.
@@ -398,7 +398,7 @@ class AsyncDirectoriesResource(AsyncAPIResource):
 
         A connector subscription syncs into at most one directory. Creating a second one
         for the same subscription returns `409` with the existing directory's id in
-        `detail.directory_id`.
+        `detail.directory_id`. A subscription that is not in the project returns `404`.
 
         Args:
           name: Human-readable name for the directory.

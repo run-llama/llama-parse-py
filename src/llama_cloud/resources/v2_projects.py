@@ -48,6 +48,7 @@ class V2ProjectsResource(SyncAPIResource):
     def list(
         self,
         *,
+        external_id: Optional[str] | Omit = omit,
         name: Optional[str] | Omit = omit,
         organization_id: Optional[str] | Omit = omit,
         page_size: Optional[int] | Omit = omit,
@@ -83,6 +84,7 @@ class V2ProjectsResource(SyncAPIResource):
                 timeout=timeout,
                 query=maybe_transform(
                     {
+                        "external_id": external_id,
                         "name": name,
                         "organization_id": organization_id,
                         "page_size": page_size,
@@ -156,6 +158,7 @@ class AsyncV2ProjectsResource(AsyncAPIResource):
     def list(
         self,
         *,
+        external_id: Optional[str] | Omit = omit,
         name: Optional[str] | Omit = omit,
         organization_id: Optional[str] | Omit = omit,
         page_size: Optional[int] | Omit = omit,
@@ -191,6 +194,7 @@ class AsyncV2ProjectsResource(AsyncAPIResource):
                 timeout=timeout,
                 query=maybe_transform(
                     {
+                        "external_id": external_id,
                         "name": name,
                         "organization_id": organization_id,
                         "page_size": page_size,

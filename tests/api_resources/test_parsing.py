@@ -92,6 +92,7 @@ class TestParsing:
                         "output_tables_as_markdown": True,
                     },
                 },
+                "max_rows_per_table": 50,
                 "save_output_pdf": True,
                 "spatial_text": {
                     "do_not_unroll_columns": True,
@@ -555,6 +556,7 @@ class TestAsyncParsing:
                         "output_tables_as_markdown": True,
                     },
                 },
+                "max_rows_per_table": 50,
                 "save_output_pdf": True,
                 "spatial_text": {
                     "do_not_unroll_columns": True,

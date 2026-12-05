@@ -15,13 +15,18 @@ from ..types import (
     parsing_cancel_params,
     parsing_create_params,
     parsing_delete_params,
-    parsing_upload_file_params,
 )
 from .._files import to_httpx_files, async_to_httpx_files
 from .._types import Body, Omit, Query, Headers, NotGiven, FileTypes, SequenceNotStr, omit, not_given
 from .._utils import path_template, maybe_transform, async_maybe_transform
 from .._compat import cached_property
-from .._polling import DEFAULT_TIMEOUT, BackoffStrategy, poll_until_complete, poll_until_complete_async
+from .._polling import (
+    DEFAULT_TIMEOUT,
+    BackoffStrategy,
+    poll_until_complete,
+    long_poll_request_options,
+    poll_until_complete_async,
+)
 from .._resource import SyncAPIResource, AsyncAPIResource
 from .._response import (
     to_raw_response_wrapper,
@@ -36,9 +41,37 @@ from ..types.parsing_list_response import ParsingListResponse
 from ..types.parsing_cancel_response import ParsingCancelResponse
 from ..types.parsing_create_response import ParsingCreateResponse
 from ..types.parsing_delete_response import ParsingDeleteResponse
+from ..types.parsing_upload_file_params import ParsingUploadFileParams
 from ..types.parsing_list_versions_response import ParsingListVersionsResponse
 
 __all__ = ["ParsingResource", "AsyncParsingResource"]
+
+
+def _job_of(response: ParsingGetResponse) -> ParsingCreateResponse:
+    """The job part of a parse result, as `create()` returns it."""
+    return ParsingCreateResponse(
+        id=response.job.id,
+        project_id=response.job.project_id,
+        status=response.job.status,
+        created_at=response.job.created_at,
+        error_message=response.job.error_message,
+        updated_at=response.job.updated_at,
+    )
+
+
+def _is_complete(response: ParsingGetResponse) -> bool:
+    return response.job.status == "COMPLETED"
+
+
+def _is_error(response: ParsingGetResponse) -> bool:
+    return response.job.status in ("FAILED", "CANCELLED")
+
+
+def _error_message(response: ParsingGetResponse) -> str:
+    error_parts = [f"Job {response.job.id} failed with status: {response.job.status}"]
+    if response.job.error_message:
+        error_parts.append(f"Error: {response.job.error_message}")
+    return " | ".join(error_parts)
 
 
 class ParsingResource(SyncAPIResource):
@@ -65,7 +98,7 @@ class ParsingResource(SyncAPIResource):
         self,
         *,
         tier: Union[Literal["fast", "cost_effective", "agentic", "agentic_plus"], str],
-        version: Union[Literal["latest", "2026-11-19", "2026-11-12", "2026-11-09"], str],
+        version: Union[Literal["latest", "2026-12-01", "2026-11-30"], str],
         organization_id: Optional[str] | Omit = omit,
         project_id: Optional[str] | Omit = omit,
         agentic_options: Optional[parsing_create_params.AgenticOptions] | Omit = omit,
@@ -120,10 +153,10 @@ class ParsingResource(SyncAPIResource):
 
               Current `latest` by tier:
 
-              - `fast`: `2026-11-12`
-              - `cost_effective`: `2026-11-09`
-              - `agentic`: `2026-11-09`
-              - `agentic_plus`: `2026-11-19`
+              - `fast`: `2026-11-30`
+              - `cost_effective`: `2026-12-01`
+              - `agentic`: `2026-12-01`
+              - `agentic_plus`: `2026-11-30`
 
               Full list: `GET /api/v2/parse/versions`.
 
@@ -229,7 +262,7 @@ class ParsingResource(SyncAPIResource):
                             "organization_id": organization_id,
                             "project_id": project_id,
                         },
-                        parsing_upload_file_params.ParsingUploadFileParams,
+                        ParsingUploadFileParams,
                     ),
                 ),
                 cast_to=ParsingCreateResponse,
@@ -698,8 +731,10 @@ class ParsingResource(SyncAPIResource):
         )
 
         # Wait for completion
-        self.wait_for_completion(
+        response, has_result = self._wait_for_job(
             job.id,
+            expand=expand,
+            image_filenames=image_filenames,
             organization_id=organization_id,
             project_id=project_id,
             polling_interval=polling_interval,
@@ -711,6 +746,8 @@ class ParsingResource(SyncAPIResource):
             extra_query=extra_query,
             extra_body=extra_body,
         )
+        if has_result:
+            return response
 
         # Get and return the result
         return self.get(
@@ -801,8 +838,45 @@ class ParsingResource(SyncAPIResource):
         if not job_id:
             raise ValueError(f"Expected a non-empty value for `job_id` but received {job_id!r}")
 
-        def get_status() -> ParsingCreateResponse:
-            response = self.get(
+        response, _ = self._wait_for_job(
+            job_id,
+            organization_id=organization_id,
+            project_id=project_id,
+            polling_interval=polling_interval,
+            max_interval=max_interval,
+            timeout=timeout,
+            backoff=backoff,
+            verbose=verbose,
+            extra_headers=extra_headers,
+            extra_query=extra_query,
+            extra_body=extra_body,
+        )
+        return _job_of(response)
+
+    def _wait_for_job(
+        self,
+        job_id: str,
+        *,
+        expand: SequenceNotStr[str] | Omit = omit,
+        image_filenames: Optional[str] | Omit = omit,
+        organization_id: Optional[str] | Omit,
+        project_id: Optional[str] | Omit,
+        polling_interval: float,
+        max_interval: float,
+        timeout: float,
+        backoff: BackoffStrategy,
+        verbose: bool,
+        extra_headers: Headers | None,
+        extra_query: Query | None,
+        extra_body: Body | None,
+    ) -> tuple[ParsingGetResponse, bool]:
+        """Wait until the job ends. The flag is true when the response already holds the `expand` content."""
+        long_polled = False
+
+        def get_status() -> ParsingGetResponse:
+            nonlocal long_polled
+            long_polled = False
+            return self.get(
                 job_id,
                 organization_id=organization_id,
                 project_id=project_id,
@@ -810,39 +884,44 @@ class ParsingResource(SyncAPIResource):
                 extra_query=extra_query,
                 extra_body=extra_body,
             )
-            # Convert ParsingGetResponse to ParsingCreateResponse (just the job part)
-            return ParsingCreateResponse(
-                id=response.job.id,
-                project_id=response.job.project_id,
-                status=response.job.status,
-                created_at=response.job.created_at,
-                error_message=response.job.error_message,
-                updated_at=response.job.updated_at,
+
+        def long_poll(hold: float) -> ParsingGetResponse:
+            nonlocal long_polled
+            response = self._get(
+                path_template("/api/v2/parse/{job_id}/completion", job_id=job_id),
+                options=long_poll_request_options(
+                    hold,
+                    query=maybe_transform(
+                        {
+                            "expand": expand,
+                            "image_filenames": image_filenames,
+                            "organization_id": organization_id,
+                            "project_id": project_id,
+                        },
+                        parsing_get_params.ParsingGetParams,
+                    ),
+                    extra_headers=extra_headers,
+                    extra_query=extra_query,
+                    extra_body=extra_body,
+                ),
+                cast_to=ParsingGetResponse,
             )
+            long_polled = True
+            return response
 
-        def is_complete(job: ParsingCreateResponse) -> bool:
-            return job.status == "COMPLETED"
-
-        def is_error(job: ParsingCreateResponse) -> bool:
-            return job.status in ("FAILED", "CANCELLED")
-
-        def get_error_message(job: ParsingCreateResponse) -> str:
-            error_parts = [f"Job {job_id} failed with status: {job.status}"]
-            if job.error_message:
-                error_parts.append(f"Error: {job.error_message}")
-            return " | ".join(error_parts)
-
-        return poll_until_complete(
+        response = poll_until_complete(
             get_status_fn=get_status,
-            is_complete_fn=is_complete,
-            is_error_fn=is_error,
-            get_error_message_fn=get_error_message,
+            is_complete_fn=_is_complete,
+            is_error_fn=_is_error,
+            get_error_message_fn=_error_message,
             polling_interval=polling_interval,
             max_interval=max_interval,
             timeout=timeout,
             backoff=backoff,
             verbose=verbose,
+            long_poll_fn=long_poll,
         )
+        return response, long_polled and _is_complete(response)
 
 
 class AsyncParsingResource(AsyncAPIResource):
@@ -869,7 +948,7 @@ class AsyncParsingResource(AsyncAPIResource):
         self,
         *,
         tier: Union[Literal["fast", "cost_effective", "agentic", "agentic_plus"], str],
-        version: Union[Literal["latest", "2026-11-19", "2026-11-12", "2026-11-09"], str],
+        version: Union[Literal["latest", "2026-12-01", "2026-11-30"], str],
         organization_id: Optional[str] | Omit = omit,
         project_id: Optional[str] | Omit = omit,
         agentic_options: Optional[parsing_create_params.AgenticOptions] | Omit = omit,
@@ -924,10 +1003,10 @@ class AsyncParsingResource(AsyncAPIResource):
 
               Current `latest` by tier:
 
-              - `fast`: `2026-11-12`
-              - `cost_effective`: `2026-11-09`
-              - `agentic`: `2026-11-09`
-              - `agentic_plus`: `2026-11-19`
+              - `fast`: `2026-11-30`
+              - `cost_effective`: `2026-12-01`
+              - `agentic`: `2026-12-01`
+              - `agentic_plus`: `2026-11-30`
 
               Full list: `GET /api/v2/parse/versions`.
 
@@ -1033,7 +1112,7 @@ class AsyncParsingResource(AsyncAPIResource):
                             "organization_id": organization_id,
                             "project_id": project_id,
                         },
-                        parsing_upload_file_params.ParsingUploadFileParams,
+                        ParsingUploadFileParams,
                     ),
                 ),
                 cast_to=ParsingCreateResponse,
@@ -1502,8 +1581,10 @@ class AsyncParsingResource(AsyncAPIResource):
         )
 
         # Wait for completion
-        await self.wait_for_completion(
+        response, has_result = await self._wait_for_job(
             job.id,
+            expand=expand,
+            image_filenames=image_filenames,
             organization_id=organization_id,
             project_id=project_id,
             polling_interval=polling_interval,
@@ -1515,6 +1596,8 @@ class AsyncParsingResource(AsyncAPIResource):
             extra_query=extra_query,
             extra_body=extra_body,
         )
+        if has_result:
+            return response
 
         # Get and return the result
         return await self.get(
@@ -1605,8 +1688,45 @@ class AsyncParsingResource(AsyncAPIResource):
         if not job_id:
             raise ValueError(f"Expected a non-empty value for `job_id` but received {job_id!r}")
 
-        async def get_status() -> ParsingCreateResponse:
-            response = await self.get(
+        response, _ = await self._wait_for_job(
+            job_id,
+            organization_id=organization_id,
+            project_id=project_id,
+            polling_interval=polling_interval,
+            max_interval=max_interval,
+            timeout=timeout,
+            backoff=backoff,
+            verbose=verbose,
+            extra_headers=extra_headers,
+            extra_query=extra_query,
+            extra_body=extra_body,
+        )
+        return _job_of(response)
+
+    async def _wait_for_job(
+        self,
+        job_id: str,
+        *,
+        expand: SequenceNotStr[str] | Omit = omit,
+        image_filenames: Optional[str] | Omit = omit,
+        organization_id: Optional[str] | Omit,
+        project_id: Optional[str] | Omit,
+        polling_interval: float,
+        max_interval: float,
+        timeout: float,
+        backoff: BackoffStrategy,
+        verbose: bool,
+        extra_headers: Headers | None,
+        extra_query: Query | None,
+        extra_body: Body | None,
+    ) -> tuple[ParsingGetResponse, bool]:
+        """Wait until the job ends. The flag is true when the response already holds the `expand` content."""
+        long_polled = False
+
+        async def get_status() -> ParsingGetResponse:
+            nonlocal long_polled
+            long_polled = False
+            return await self.get(
                 job_id,
                 organization_id=organization_id,
                 project_id=project_id,
@@ -1614,39 +1734,44 @@ class AsyncParsingResource(AsyncAPIResource):
                 extra_query=extra_query,
                 extra_body=extra_body,
             )
-            # Convert ParsingGetResponse to ParsingCreateResponse (just the job part)
-            return ParsingCreateResponse(
-                id=response.job.id,
-                project_id=response.job.project_id,
-                status=response.job.status,
-                created_at=response.job.created_at,
-                error_message=response.job.error_message,
-                updated_at=response.job.updated_at,
+
+        async def long_poll(hold: float) -> ParsingGetResponse:
+            nonlocal long_polled
+            response = await self._get(
+                path_template("/api/v2/parse/{job_id}/completion", job_id=job_id),
+                options=long_poll_request_options(
+                    hold,
+                    query=await async_maybe_transform(
+                        {
+                            "expand": expand,
+                            "image_filenames": image_filenames,
+                            "organization_id": organization_id,
+                            "project_id": project_id,
+                        },
+                        parsing_get_params.ParsingGetParams,
+                    ),
+                    extra_headers=extra_headers,
+                    extra_query=extra_query,
+                    extra_body=extra_body,
+                ),
+                cast_to=ParsingGetResponse,
             )
+            long_polled = True
+            return response
 
-        def is_complete(job: ParsingCreateResponse) -> bool:
-            return job.status == "COMPLETED"
-
-        def is_error(job: ParsingCreateResponse) -> bool:
-            return job.status in ("FAILED", "CANCELLED")
-
-        def get_error_message(job: ParsingCreateResponse) -> str:
-            error_parts = [f"Job {job_id} failed with status: {job.status}"]
-            if job.error_message:
-                error_parts.append(f"Error: {job.error_message}")
-            return " | ".join(error_parts)
-
-        return await poll_until_complete_async(
+        response = await poll_until_complete_async(
             get_status_fn=get_status,
-            is_complete_fn=is_complete,
-            is_error_fn=is_error,
-            get_error_message_fn=get_error_message,
+            is_complete_fn=_is_complete,
+            is_error_fn=_is_error,
+            get_error_message_fn=_error_message,
             polling_interval=polling_interval,
             max_interval=max_interval,
             timeout=timeout,
             backoff=backoff,
             verbose=verbose,
+            long_poll_fn=long_poll,
         )
+        return response, long_polled and _is_complete(response)
 
 
 class ParsingResourceWithRawResponse:

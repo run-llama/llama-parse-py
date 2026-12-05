@@ -30,6 +30,7 @@ __all__ = [
     "ItemsPage",
     "ItemsPageStructuredResultPage",
     "ItemsPageStructuredResultPageItem",
+    "ItemsPageStructuredResultPageParseConcern",
     "ItemsPageStructuredResultPageRevision",
     "ItemsPageStructuredResultPageRevisionRevisionBbox",
     "ItemsPageStructuredResultPageRevisionTargetBbox",
@@ -176,11 +177,24 @@ class ImagesContentMetadataImage(BaseModel):
     content_type: Optional[str] = None
     """MIME type of the image"""
 
+    label: Optional[str] = None
+    """
+    Layout class of the region a layout image was cut from: 'chart', 'table',
+    'image' or 'seal'. Null for other images.
+    """
+
     presigned_url: Optional[str] = None
     """Presigned URL to download the image"""
 
     size_bytes: Optional[int] = None
     """Deprecated: always returns None. Will be removed in a future release."""
+
+    sublabels: Optional[List[str]] = None
+    """Figure classes of the region a layout image was cut from, e.g.
+
+    ['line_chart'] or ['logo']; empty when the region has no figure classification.
+    Null for other images.
+    """
 
 
 class ImagesContentMetadata(BaseModel):
@@ -197,6 +211,17 @@ ItemsPageStructuredResultPageItem: TypeAlias = Annotated[
     Union[CodeItem, "FooterItem", "HeaderItem", HeadingItem, ImageItem, LinkItem, "ListItem", TableItem, TextItem],
     PropertyInfo(discriminator="type"),
 ]
+
+
+class ItemsPageStructuredResultPageParseConcern(BaseModel):
+    details: str
+    """Human-readable details about the concern"""
+
+    type: str
+    """Type of parse concern (e.g.
+
+    header_value_type_mismatch, inconsistent_row_cell_count)
+    """
 
 
 class ItemsPageStructuredResultPageRevisionRevisionBbox(BaseModel):
@@ -311,6 +336,12 @@ class ItemsPageStructuredResultPage(BaseModel):
 
     success: Literal[True]
     """Success indicator"""
+
+    parse_concerns: Optional[List[ItemsPageStructuredResultPageParseConcern]] = None
+    """Quality concerns about page content outside any table (e.g.
+
+    struck_text_not_marked, page_rows_not_in_output); absent when none were found
+    """
 
     revisions: Optional[List[ItemsPageStructuredResultPageRevision]] = None
     """Extracted revisions and comments on the page"""

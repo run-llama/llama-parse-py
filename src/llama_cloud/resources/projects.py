@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import typing_extensions
 from typing import Optional
 
 import httpx
@@ -44,6 +45,7 @@ class ProjectsResource(SyncAPIResource):
         """
         return ProjectsResourceWithStreamingResponse(self)
 
+    @typing_extensions.deprecated("deprecated")
     def list(
         self,
         *,
@@ -56,8 +58,9 @@ class ProjectsResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> ProjectListResponse:
-        """
-        List projects or get one by name
+        """List projects or get one by name.
+
+        Deprecated: use `GET /api/v2/projects`.
 
         Args:
           extra_headers: Send extra headers
@@ -145,6 +148,7 @@ class AsyncProjectsResource(AsyncAPIResource):
         """
         return AsyncProjectsResourceWithStreamingResponse(self)
 
+    @typing_extensions.deprecated("deprecated")
     async def list(
         self,
         *,
@@ -157,8 +161,9 @@ class AsyncProjectsResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> ProjectListResponse:
-        """
-        List projects or get one by name
+        """List projects or get one by name.
+
+        Deprecated: use `GET /api/v2/projects`.
 
         Args:
           extra_headers: Send extra headers
@@ -232,8 +237,10 @@ class ProjectsResourceWithRawResponse:
     def __init__(self, projects: ProjectsResource) -> None:
         self._projects = projects
 
-        self.list = to_raw_response_wrapper(
-            projects.list,
+        self.list = (  # pyright: ignore[reportDeprecated]
+            to_raw_response_wrapper(
+                projects.list,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.get = to_raw_response_wrapper(
             projects.get,
@@ -244,8 +251,10 @@ class AsyncProjectsResourceWithRawResponse:
     def __init__(self, projects: AsyncProjectsResource) -> None:
         self._projects = projects
 
-        self.list = async_to_raw_response_wrapper(
-            projects.list,
+        self.list = (  # pyright: ignore[reportDeprecated]
+            async_to_raw_response_wrapper(
+                projects.list,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.get = async_to_raw_response_wrapper(
             projects.get,
@@ -256,8 +265,10 @@ class ProjectsResourceWithStreamingResponse:
     def __init__(self, projects: ProjectsResource) -> None:
         self._projects = projects
 
-        self.list = to_streamed_response_wrapper(
-            projects.list,
+        self.list = (  # pyright: ignore[reportDeprecated]
+            to_streamed_response_wrapper(
+                projects.list,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.get = to_streamed_response_wrapper(
             projects.get,
@@ -268,8 +279,10 @@ class AsyncProjectsResourceWithStreamingResponse:
     def __init__(self, projects: AsyncProjectsResource) -> None:
         self._projects = projects
 
-        self.list = async_to_streamed_response_wrapper(
-            projects.list,
+        self.list = (  # pyright: ignore[reportDeprecated]
+            async_to_streamed_response_wrapper(
+                projects.list,  # pyright: ignore[reportDeprecated],
+            )
         )
         self.get = async_to_streamed_response_wrapper(
             projects.get,
