@@ -15,7 +15,6 @@ from ..types import (
     parsing_cancel_params,
     parsing_create_params,
     parsing_delete_params,
-    parsing_upload_file_params,
 )
 from .._files import to_httpx_files, async_to_httpx_files
 from .._types import Body, Omit, Query, Headers, NotGiven, FileTypes, SequenceNotStr, omit, not_given
@@ -42,6 +41,7 @@ from ..types.parsing_list_response import ParsingListResponse
 from ..types.parsing_cancel_response import ParsingCancelResponse
 from ..types.parsing_create_response import ParsingCreateResponse
 from ..types.parsing_delete_response import ParsingDeleteResponse
+from ..types.parsing_upload_file_params import ParsingUploadFileParams
 from ..types.parsing_list_versions_response import ParsingListVersionsResponse
 
 __all__ = ["ParsingResource", "AsyncParsingResource"]
@@ -262,7 +262,7 @@ class ParsingResource(SyncAPIResource):
                             "organization_id": organization_id,
                             "project_id": project_id,
                         },
-                        parsing_upload_file_params.ParsingUploadFileParams,
+                        ParsingUploadFileParams,
                     ),
                 ),
                 cast_to=ParsingCreateResponse,
@@ -1112,7 +1112,7 @@ class AsyncParsingResource(AsyncAPIResource):
                             "organization_id": organization_id,
                             "project_id": project_id,
                         },
-                        parsing_upload_file_params.ParsingUploadFileParams,
+                        ParsingUploadFileParams,
                     ),
                 ),
                 cast_to=ParsingCreateResponse,
