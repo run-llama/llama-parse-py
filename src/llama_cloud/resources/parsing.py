@@ -15,6 +15,7 @@ from ..types import (
     parsing_cancel_params,
     parsing_create_params,
     parsing_delete_params,
+    parsing_get_completion_params,
 )
 from .._files import to_httpx_files, async_to_httpx_files
 from .._types import Body, Omit, Query, Headers, NotGiven, FileTypes, SequenceNotStr, omit, not_given
@@ -43,6 +44,7 @@ from ..types.parsing_create_response import ParsingCreateResponse
 from ..types.parsing_delete_response import ParsingDeleteResponse
 from ..types.parsing_upload_file_params import ParsingUploadFileParams
 from ..types.parsing_list_versions_response import ParsingListVersionsResponse
+from ..types.parsing_get_completion_response import ParsingGetCompletionResponse
 
 __all__ = ["ParsingResource", "AsyncParsingResource"]
 
@@ -546,6 +548,81 @@ class ParsingResource(SyncAPIResource):
                 ),
             ),
             cast_to=ParsingGetResponse,
+        )
+
+    def get_completion(
+        self,
+        job_id: str,
+        *,
+        condition: Literal["running", "terminal"] | Omit = omit,
+        expand: SequenceNotStr[str] | Omit = omit,
+        image_filenames: Optional[str] | Omit = omit,
+        organization_id: Optional[str] | Omit = omit,
+        project_id: Optional[str] | Omit = omit,
+        timeout_seconds: Optional[float] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> ParsingGetCompletionResponse:
+        """
+        Retrieve a parse job once it reaches a status (long-polling).
+
+        The request stays open until the job reaches `condition` or `timeout_seconds`
+        passes, then returns the job as `GET /parse/{job_id}` does, `expand` included.
+        `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED; `running`
+        returns once the job has started or finished.
+
+        The `X-Wait-Outcome` header says why the request ended: `met` when the job
+        reached the condition, `timeout` when the wait ended before the job got there
+        (send the request again to keep waiting), and `skipped` when the server answered
+        without waiting (pause a second or two before asking again).
+
+        Args:
+          condition: How far along the job must be for the request to answer.
+
+          expand: Fields to include: text, markdown, items, metadata, forms, job_metadata, usage,
+              text_content_metadata, markdown_content_metadata, items_content_metadata,
+              metadata_content_metadata, forms_content_metadata, raw_words_content_metadata,
+              xlsx_content_metadata, output_pdf_content_metadata, images_content_metadata.
+              Metadata fields include presigned URLs.
+
+          image_filenames: Filter to specific image filenames (optional). Example: image_0.png,image_1.jpg
+
+          timeout_seconds: Longest time to hold the request, in seconds. The server may answer sooner.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not job_id:
+            raise ValueError(f"Expected a non-empty value for `job_id` but received {job_id!r}")
+        return self._get(
+            path_template("/api/v2/parse/{job_id}/completion", job_id=job_id),
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {
+                        "condition": condition,
+                        "expand": expand,
+                        "image_filenames": image_filenames,
+                        "organization_id": organization_id,
+                        "project_id": project_id,
+                        "timeout_seconds": timeout_seconds,
+                    },
+                    parsing_get_completion_params.ParsingGetCompletionParams,
+                ),
+            ),
+            cast_to=ParsingGetCompletionResponse,
         )
 
     def list_versions(
@@ -1398,6 +1475,81 @@ class AsyncParsingResource(AsyncAPIResource):
             cast_to=ParsingGetResponse,
         )
 
+    async def get_completion(
+        self,
+        job_id: str,
+        *,
+        condition: Literal["running", "terminal"] | Omit = omit,
+        expand: SequenceNotStr[str] | Omit = omit,
+        image_filenames: Optional[str] | Omit = omit,
+        organization_id: Optional[str] | Omit = omit,
+        project_id: Optional[str] | Omit = omit,
+        timeout_seconds: Optional[float] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> ParsingGetCompletionResponse:
+        """
+        Retrieve a parse job once it reaches a status (long-polling).
+
+        The request stays open until the job reaches `condition` or `timeout_seconds`
+        passes, then returns the job as `GET /parse/{job_id}` does, `expand` included.
+        `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED; `running`
+        returns once the job has started or finished.
+
+        The `X-Wait-Outcome` header says why the request ended: `met` when the job
+        reached the condition, `timeout` when the wait ended before the job got there
+        (send the request again to keep waiting), and `skipped` when the server answered
+        without waiting (pause a second or two before asking again).
+
+        Args:
+          condition: How far along the job must be for the request to answer.
+
+          expand: Fields to include: text, markdown, items, metadata, forms, job_metadata, usage,
+              text_content_metadata, markdown_content_metadata, items_content_metadata,
+              metadata_content_metadata, forms_content_metadata, raw_words_content_metadata,
+              xlsx_content_metadata, output_pdf_content_metadata, images_content_metadata.
+              Metadata fields include presigned URLs.
+
+          image_filenames: Filter to specific image filenames (optional). Example: image_0.png,image_1.jpg
+
+          timeout_seconds: Longest time to hold the request, in seconds. The server may answer sooner.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not job_id:
+            raise ValueError(f"Expected a non-empty value for `job_id` but received {job_id!r}")
+        return await self._get(
+            path_template("/api/v2/parse/{job_id}/completion", job_id=job_id),
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=await async_maybe_transform(
+                    {
+                        "condition": condition,
+                        "expand": expand,
+                        "image_filenames": image_filenames,
+                        "organization_id": organization_id,
+                        "project_id": project_id,
+                        "timeout_seconds": timeout_seconds,
+                    },
+                    parsing_get_completion_params.ParsingGetCompletionParams,
+                ),
+            ),
+            cast_to=ParsingGetCompletionResponse,
+        )
+
     async def list_versions(
         self,
         *,
@@ -1793,6 +1945,9 @@ class ParsingResourceWithRawResponse:
         self.get = to_raw_response_wrapper(
             parsing.get,
         )
+        self.get_completion = to_raw_response_wrapper(
+            parsing.get_completion,
+        )
         self.list_versions = to_raw_response_wrapper(
             parsing.list_versions,
         )
@@ -1816,6 +1971,9 @@ class AsyncParsingResourceWithRawResponse:
         )
         self.get = async_to_raw_response_wrapper(
             parsing.get,
+        )
+        self.get_completion = async_to_raw_response_wrapper(
+            parsing.get_completion,
         )
         self.list_versions = async_to_raw_response_wrapper(
             parsing.list_versions,
@@ -1841,6 +1999,9 @@ class ParsingResourceWithStreamingResponse:
         self.get = to_streamed_response_wrapper(
             parsing.get,
         )
+        self.get_completion = to_streamed_response_wrapper(
+            parsing.get_completion,
+        )
         self.list_versions = to_streamed_response_wrapper(
             parsing.list_versions,
         )
@@ -1864,6 +2025,9 @@ class AsyncParsingResourceWithStreamingResponse:
         )
         self.get = async_to_streamed_response_wrapper(
             parsing.get,
+        )
+        self.get_completion = async_to_streamed_response_wrapper(
+            parsing.get_completion,
         )
         self.list_versions = async_to_streamed_response_wrapper(
             parsing.list_versions,

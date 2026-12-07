@@ -14,6 +14,7 @@ from ..types import (
     classify_cancel_params,
     classify_create_params,
     classify_delete_params,
+    classify_get_completion_params,
 )
 from .._types import Body, Omit, Query, Headers, NotGiven, SequenceNotStr, omit, not_given
 from .._utils import path_template, maybe_transform, async_maybe_transform
@@ -40,6 +41,7 @@ from ..types.classify_cancel_response import ClassifyCancelResponse
 from ..types.classify_create_response import ClassifyCreateResponse
 from ..types.classify_delete_response import ClassifyDeleteResponse
 from ..types.classify_configuration_param import ClassifyConfigurationParam
+from ..types.classify_get_completion_response import ClassifyGetCompletionResponse
 
 __all__ = ["ClassifyResource", "AsyncClassifyResource"]
 
@@ -582,6 +584,73 @@ class ClassifyResource(SyncAPIResource):
             cast_to=ClassifyGetResponse,
         )
 
+    def get_completion(
+        self,
+        job_id: str,
+        *,
+        condition: Literal["running", "terminal"] | Omit = omit,
+        expand: SequenceNotStr[str] | Omit = omit,
+        organization_id: Optional[str] | Omit = omit,
+        project_id: Optional[str] | Omit = omit,
+        timeout_seconds: Optional[float] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> ClassifyGetCompletionResponse:
+        """
+        Get a classify job once it reaches a status (long-polling).
+
+        The request stays open until the job reaches `condition` or `timeout_seconds`
+        passes, then returns the job as `GET /classify/{job_id}` does, `expand`
+        included. `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED;
+        `running` returns once the job has started or finished.
+
+        The `X-Wait-Outcome` header says why the request ended: `met` when the job
+        reached the condition, `timeout` when the wait ended before the job got there
+        (send the request again to keep waiting), and `skipped` when the server answered
+        without waiting (pause a second or two before asking again).
+
+        Args:
+          condition: How far along the job must be for the request to answer.
+
+          expand: Additional fields to include: usage
+
+          timeout_seconds: Longest time to hold the request, in seconds. The server may answer sooner.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not job_id:
+            raise ValueError(f"Expected a non-empty value for `job_id` but received {job_id!r}")
+        return self._get(
+            path_template("/api/v2/classify/{job_id}/completion", job_id=job_id),
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {
+                        "condition": condition,
+                        "expand": expand,
+                        "organization_id": organization_id,
+                        "project_id": project_id,
+                        "timeout_seconds": timeout_seconds,
+                    },
+                    classify_get_completion_params.ClassifyGetCompletionParams,
+                ),
+            ),
+            cast_to=ClassifyGetCompletionResponse,
+        )
+
 
 class AsyncClassifyResource(AsyncAPIResource):
     @cached_property
@@ -1121,6 +1190,73 @@ class AsyncClassifyResource(AsyncAPIResource):
             cast_to=ClassifyGetResponse,
         )
 
+    async def get_completion(
+        self,
+        job_id: str,
+        *,
+        condition: Literal["running", "terminal"] | Omit = omit,
+        expand: SequenceNotStr[str] | Omit = omit,
+        organization_id: Optional[str] | Omit = omit,
+        project_id: Optional[str] | Omit = omit,
+        timeout_seconds: Optional[float] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> ClassifyGetCompletionResponse:
+        """
+        Get a classify job once it reaches a status (long-polling).
+
+        The request stays open until the job reaches `condition` or `timeout_seconds`
+        passes, then returns the job as `GET /classify/{job_id}` does, `expand`
+        included. `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED;
+        `running` returns once the job has started or finished.
+
+        The `X-Wait-Outcome` header says why the request ended: `met` when the job
+        reached the condition, `timeout` when the wait ended before the job got there
+        (send the request again to keep waiting), and `skipped` when the server answered
+        without waiting (pause a second or two before asking again).
+
+        Args:
+          condition: How far along the job must be for the request to answer.
+
+          expand: Additional fields to include: usage
+
+          timeout_seconds: Longest time to hold the request, in seconds. The server may answer sooner.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not job_id:
+            raise ValueError(f"Expected a non-empty value for `job_id` but received {job_id!r}")
+        return await self._get(
+            path_template("/api/v2/classify/{job_id}/completion", job_id=job_id),
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=await async_maybe_transform(
+                    {
+                        "condition": condition,
+                        "expand": expand,
+                        "organization_id": organization_id,
+                        "project_id": project_id,
+                        "timeout_seconds": timeout_seconds,
+                    },
+                    classify_get_completion_params.ClassifyGetCompletionParams,
+                ),
+            ),
+            cast_to=ClassifyGetCompletionResponse,
+        )
+
 
 class ClassifyResourceWithRawResponse:
     def __init__(self, classify: ClassifyResource) -> None:
@@ -1140,6 +1276,9 @@ class ClassifyResourceWithRawResponse:
         )
         self.get = to_raw_response_wrapper(
             classify.get,
+        )
+        self.get_completion = to_raw_response_wrapper(
+            classify.get_completion,
         )
 
 
@@ -1162,6 +1301,9 @@ class AsyncClassifyResourceWithRawResponse:
         self.get = async_to_raw_response_wrapper(
             classify.get,
         )
+        self.get_completion = async_to_raw_response_wrapper(
+            classify.get_completion,
+        )
 
 
 class ClassifyResourceWithStreamingResponse:
@@ -1183,6 +1325,9 @@ class ClassifyResourceWithStreamingResponse:
         self.get = to_streamed_response_wrapper(
             classify.get,
         )
+        self.get_completion = to_streamed_response_wrapper(
+            classify.get_completion,
+        )
 
 
 class AsyncClassifyResourceWithStreamingResponse:
@@ -1203,4 +1348,7 @@ class AsyncClassifyResourceWithStreamingResponse:
         )
         self.get = async_to_streamed_response_wrapper(
             classify.get,
+        )
+        self.get_completion = async_to_streamed_response_wrapper(
+            classify.get_completion,
         )

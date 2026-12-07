@@ -353,6 +353,61 @@ class TestExtract:
 
     @pytest.mark.skip(reason="Mock server tests are disabled")
     @parametrize
+    def test_method_get_completion(self, client: LlamaCloud) -> None:
+        extract = client.extract.get_completion(
+            job_id="job_id",
+        )
+        assert_matches_type(ExtractV2Job, extract, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    def test_method_get_completion_with_all_params(self, client: LlamaCloud) -> None:
+        extract = client.extract.get_completion(
+            job_id="job_id",
+            condition="running",
+            expand=["string"],
+            organization_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            timeout_seconds=0,
+        )
+        assert_matches_type(ExtractV2Job, extract, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    def test_raw_response_get_completion(self, client: LlamaCloud) -> None:
+        response = client.extract.with_raw_response.get_completion(
+            job_id="job_id",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        extract = response.parse()
+        assert_matches_type(ExtractV2Job, extract, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    def test_streaming_response_get_completion(self, client: LlamaCloud) -> None:
+        with client.extract.with_streaming_response.get_completion(
+            job_id="job_id",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            extract = response.parse()
+            assert_matches_type(ExtractV2Job, extract, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    def test_path_params_get_completion(self, client: LlamaCloud) -> None:
+        with pytest.raises(ValueError, match=r"Expected a non-empty value for `job_id` but received ''"):
+            client.extract.with_raw_response.get_completion(
+                job_id="",
+            )
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
     def test_method_validate_schema(self, client: LlamaCloud) -> None:
         extract = client.extract.validate_schema(
             data_schema={
@@ -743,6 +798,61 @@ class TestAsyncExtract:
     async def test_path_params_get(self, async_client: AsyncLlamaCloud) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `job_id` but received ''"):
             await async_client.extract.with_raw_response.get(
+                job_id="",
+            )
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    async def test_method_get_completion(self, async_client: AsyncLlamaCloud) -> None:
+        extract = await async_client.extract.get_completion(
+            job_id="job_id",
+        )
+        assert_matches_type(ExtractV2Job, extract, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    async def test_method_get_completion_with_all_params(self, async_client: AsyncLlamaCloud) -> None:
+        extract = await async_client.extract.get_completion(
+            job_id="job_id",
+            condition="running",
+            expand=["string"],
+            organization_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            timeout_seconds=0,
+        )
+        assert_matches_type(ExtractV2Job, extract, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    async def test_raw_response_get_completion(self, async_client: AsyncLlamaCloud) -> None:
+        response = await async_client.extract.with_raw_response.get_completion(
+            job_id="job_id",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        extract = await response.parse()
+        assert_matches_type(ExtractV2Job, extract, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    async def test_streaming_response_get_completion(self, async_client: AsyncLlamaCloud) -> None:
+        async with async_client.extract.with_streaming_response.get_completion(
+            job_id="job_id",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            extract = await response.parse()
+            assert_matches_type(ExtractV2Job, extract, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    async def test_path_params_get_completion(self, async_client: AsyncLlamaCloud) -> None:
+        with pytest.raises(ValueError, match=r"Expected a non-empty value for `job_id` but received ''"):
+            await async_client.extract.with_raw_response.get_completion(
                 job_id="",
             )
 
