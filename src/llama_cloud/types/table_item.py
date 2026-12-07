@@ -6,7 +6,57 @@ from typing_extensions import Literal
 from .b_box import BBox
 from .._models import BaseModel
 
-__all__ = ["TableItem", "ParseConcern"]
+__all__ = ["TableItem", "CellStyle", "CellStyleRun", "ParseConcern"]
+
+
+class CellStyleRun(BaseModel):
+    """One run of a rich-text spreadsheet cell: its text and the font it shows."""
+
+    text: str
+    """The run's text"""
+
+    bold: Optional[bool] = None
+    """Bold text"""
+
+    color: Optional[str] = None
+    """Text color as lowercase #rrggbb, when not the default black"""
+
+    italic: Optional[bool] = None
+    """Italic text"""
+
+    strikethrough: Optional[bool] = None
+    """Struck-through text"""
+
+    underline: Optional[bool] = None
+    """Underlined text"""
+
+
+class CellStyle(BaseModel):
+    """A styled spreadsheet cell: the facts that differ from Excel's default look."""
+
+    cell: str
+    """Cell address in the sheet, e.g. 'B3'"""
+
+    background_color: Optional[str] = None
+    """Cell fill color as lowercase #rrggbb, when the cell is filled"""
+
+    bold: Optional[bool] = None
+    """Bold text"""
+
+    color: Optional[str] = None
+    """Text color as lowercase #rrggbb, when not the default black"""
+
+    italic: Optional[bool] = None
+    """Italic text"""
+
+    runs: Optional[List[CellStyleRun]] = None
+    """A rich-text cell's runs, in order, when parts of its text differ in look"""
+
+    strikethrough: Optional[bool] = None
+    """Struck-through text"""
+
+    underline: Optional[bool] = None
+    """Underlined text"""
 
 
 class ParseConcern(BaseModel):
@@ -35,6 +85,12 @@ class TableItem(BaseModel):
 
     bbox: Optional[List[BBox]] = None
     """List of bounding boxes"""
+
+    cell_styles: Optional[List[CellStyle]] = None
+    """
+    Spreadsheet tables with input_options.spreadsheet.extract_cell_styles: each
+    styled cell by address, with its text and background colors
+    """
 
     merged_from_pages: Optional[List[int]] = None
     """

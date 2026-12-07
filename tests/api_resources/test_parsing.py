@@ -72,6 +72,7 @@ class TestParsing:
                 },
                 "spreadsheet": {
                     "detect_sub_tables_in_sheets": True,
+                    "extract_cell_styles": True,
                     "force_formula_computation_in_sheets": True,
                     "include_hidden_sheets": True,
                 },
@@ -592,6 +593,7 @@ class TestAsyncParsing:
                 },
                 "spreadsheet": {
                     "detect_sub_tables_in_sheets": True,
+                    "extract_cell_styles": True,
                     "force_formula_computation_in_sheets": True,
                     "include_hidden_sheets": True,
                 },
