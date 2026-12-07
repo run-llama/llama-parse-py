@@ -1,5 +1,27 @@
 # Changelog
 
+## [2.21.0](https://github.com/run-llama/llama-parse-py/compare/v2.20.0...v2.21.0) (2026-12-07)
+
+
+### Features
+
+* **parse:** Cost Effective 2026-11-24 reads a page ocria-1 failed with ocria-agentic ([#35066](https://github.com/run-llama/llama-parse-py/issues/35066)) ([49ffbc4](https://github.com/run-llama/llama-parse-py/commit/49ffbc46d30a51203b68b948ab1fb38994291d17))
+* **parse:** run struck-text and missing-rows page concerns on every job ([#36404](https://github.com/run-llama/llama-parse-py/issues/36404)) ([aa97b2d](https://github.com/run-llama/llama-parse-py/commit/aa97b2d28933b9a29667ddd7f46e8f098a86be49))
+* **projects:** deprecate GET /api/v1/projects and cap unpaged responses at 5,000 (PROD-11819) ([#36298](https://github.com/run-llama/llama-parse-py/issues/36298)) ([c2745dd](https://github.com/run-llama/llama-parse-py/commit/c2745dd22f4a56344596fc96bfe0b7c2c222c904))
+* wait for jobs over long-polling ([#27](https://github.com/run-llama/llama-parse-py/issues/27)) ([56c1630](https://github.com/run-llama/llama-parse-py/commit/56c1630ad0b3159037dd3e5cb522aa9d26f86df5))
+
+
+### Bug Fixes
+
+* **directory:** check the connector subscription's project on create (PROD-11910) ([#36706](https://github.com/run-llama/llama-parse-py/issues/36706)) ([fc3168d](https://github.com/run-llama/llama-parse-py/commit/fc3168d947ccb59b4f230ab4033b9a17ada800d9))
+* **index-v1:** mask the Hugging Face token and Bedrock session token in embedding configs ([#37135](https://github.com/run-llama/llama-parse-py/issues/37135)) ([e2c4894](https://github.com/run-llama/llama-parse-py/commit/e2c4894bee43896d643ee804ad2dfa2131b90d69))
+
+
+### Refactors
+
+* **classify:** move run and wait_for_completion before list ([#28](https://github.com/run-llama/llama-parse-py/issues/28)) ([597c111](https://github.com/run-llama/llama-parse-py/commit/597c1116ad38260a01fca49d79c77ccb7e1d6892))
+* **parsing:** import ParsingUploadFileParams on its own line ([#29](https://github.com/run-llama/llama-parse-py/issues/29)) ([f11328a](https://github.com/run-llama/llama-parse-py/commit/f11328a570a010357fbf43883d5214b10fe0ed34))
+
 ## [2.20.0](https://github.com/run-llama/llama-parse-py/compare/v2.19.0...v2.20.0) (2026-11-20)
 
 
