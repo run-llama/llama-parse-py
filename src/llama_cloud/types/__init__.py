@@ -20,6 +20,7 @@ from . import (
     form_table_cell_items,
     preset_retrieval_params,
     pipeline_retrieve_response,
+    parsing_get_completion_response,
 )
 from .. import _compat
 from .form import Form as Form
@@ -249,6 +250,7 @@ from .extract_configuration_param import ExtractConfigurationParam as ExtractCon
 from .extract_v2_parameters_param import ExtractV2ParametersParam as ExtractV2ParametersParam
 from .page_figure_node_with_score import PageFigureNodeWithScore as PageFigureNodeWithScore
 from .retrieval_retrieve_response import RetrievalRetrieveResponse as RetrievalRetrieveResponse
+from .split_get_completion_params import SplitGetCompletionParams as SplitGetCompletionParams
 from .vertex_text_embedding_param import VertexTextEmbeddingParam as VertexTextEmbeddingParam
 from .azure_openai_embedding_param import AzureOpenAIEmbeddingParam as AzureOpenAIEmbeddingParam
 from .classify_configuration_param import ClassifyConfigurationParam as ClassifyConfigurationParam
@@ -262,12 +264,16 @@ from .webhook_config_update_params import WebhookConfigUpdateParams as WebhookCo
 from .azure_openai_embedding_config import AzureOpenAIEmbeddingConfig as AzureOpenAIEmbeddingConfig
 from .cohere_embedding_config_param import CohereEmbeddingConfigParam as CohereEmbeddingConfigParam
 from .configuration_retrieve_params import ConfigurationRetrieveParams as ConfigurationRetrieveParams
+from .extract_get_completion_params import ExtractGetCompletionParams as ExtractGetCompletionParams
 from .extract_v2_job_query_response import ExtractV2JobQueryResponse as ExtractV2JobQueryResponse
 from .gemini_embedding_config_param import GeminiEmbeddingConfigParam as GeminiEmbeddingConfigParam
 from .openai_embedding_config_param import OpenAIEmbeddingConfigParam as OpenAIEmbeddingConfigParam
+from .parsing_get_completion_params import ParsingGetCompletionParams as ParsingGetCompletionParams
 from .preset_retrieval_params_param import PresetRetrievalParamsParam as PresetRetrievalParamsParam
+from .split_get_completion_response import SplitGetCompletionResponse as SplitGetCompletionResponse
 from .advanced_mode_transform_config import AdvancedModeTransformConfig as AdvancedModeTransformConfig
 from .bedrock_embedding_config_param import BedrockEmbeddingConfigParam as BedrockEmbeddingConfigParam
+from .classify_get_completion_params import ClassifyGetCompletionParams as ClassifyGetCompletionParams
 from .extract_generate_schema_params import ExtractGenerateSchemaParams as ExtractGenerateSchemaParams
 from .extract_validate_schema_params import ExtractValidateSchemaParams as ExtractValidateSchemaParams
 from .parsing_list_versions_response import ParsingListVersionsResponse as ParsingListVersionsResponse
@@ -276,7 +282,9 @@ from .pipeline_metadata_config_param import PipelineMetadataConfigParam as Pipel
 from .webhook_config_retrieve_params import WebhookConfigRetrieveParams as WebhookConfigRetrieveParams
 from .data_sink_list_paginated_params import DataSinkListPaginatedParams as DataSinkListPaginatedParams
 from .page_screenshot_node_with_score import PageScreenshotNodeWithScore as PageScreenshotNodeWithScore
+from .parsing_get_completion_response import ParsingGetCompletionResponse as ParsingGetCompletionResponse
 from .retriever_list_paginated_params import RetrieverListPaginatedParams as RetrieverListPaginatedParams
+from .classify_get_completion_response import ClassifyGetCompletionResponse as ClassifyGetCompletionResponse
 from .pipeline_list_paginated_response import PipelineListPaginatedResponse as PipelineListPaginatedResponse
 from .vertex_ai_embedding_config_param import VertexAIEmbeddingConfigParam as VertexAIEmbeddingConfigParam
 from .managed_ingestion_status_response import ManagedIngestionStatusResponse as ManagedIngestionStatusResponse
@@ -314,6 +322,7 @@ if _compat.PYDANTIC_V1:
     header_item.HeaderItem.update_forward_refs()  # type: ignore
     list_item.ListItem.update_forward_refs()  # type: ignore
     parsing_get_response.ParsingGetResponse.update_forward_refs()  # type: ignore
+    parsing_get_completion_response.ParsingGetCompletionResponse.update_forward_refs()  # type: ignore
     metadata_filters.MetadataFilters.update_forward_refs()  # type: ignore
     pipeline.Pipeline.update_forward_refs()  # type: ignore
     pipeline_list_item.PipelineListItem.update_forward_refs()  # type: ignore
@@ -332,6 +341,7 @@ else:
     header_item.HeaderItem.model_rebuild(_parent_namespace_depth=0)
     list_item.ListItem.model_rebuild(_parent_namespace_depth=0)
     parsing_get_response.ParsingGetResponse.model_rebuild(_parent_namespace_depth=0)
+    parsing_get_completion_response.ParsingGetCompletionResponse.model_rebuild(_parent_namespace_depth=0)
     metadata_filters.MetadataFilters.model_rebuild(_parent_namespace_depth=0)
     pipeline.Pipeline.model_rebuild(_parent_namespace_depth=0)
     pipeline_list_item.PipelineListItem.model_rebuild(_parent_namespace_depth=0)

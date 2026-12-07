@@ -14,6 +14,7 @@ from llama_cloud.types import (
     SplitListResponse,
     SplitCancelResponse,
     SplitCreateResponse,
+    SplitGetCompletionResponse,
 )
 from llama_cloud._utils import parse_datetime
 from llama_cloud.pagination import SyncPaginatedCursor, AsyncPaginatedCursor
@@ -297,6 +298,60 @@ class TestSplit:
                 split_job_id="",
             )
 
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    def test_method_get_completion(self, client: LlamaCloud) -> None:
+        split = client.split.get_completion(
+            split_job_id="split_job_id",
+        )
+        assert_matches_type(SplitGetCompletionResponse, split, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    def test_method_get_completion_with_all_params(self, client: LlamaCloud) -> None:
+        split = client.split.get_completion(
+            split_job_id="split_job_id",
+            condition="processing",
+            organization_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            timeout_seconds=0,
+        )
+        assert_matches_type(SplitGetCompletionResponse, split, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    def test_raw_response_get_completion(self, client: LlamaCloud) -> None:
+        response = client.split.with_raw_response.get_completion(
+            split_job_id="split_job_id",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        split = response.parse()
+        assert_matches_type(SplitGetCompletionResponse, split, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    def test_streaming_response_get_completion(self, client: LlamaCloud) -> None:
+        with client.split.with_streaming_response.get_completion(
+            split_job_id="split_job_id",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            split = response.parse()
+            assert_matches_type(SplitGetCompletionResponse, split, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    def test_path_params_get_completion(self, client: LlamaCloud) -> None:
+        with pytest.raises(ValueError, match=r"Expected a non-empty value for `split_job_id` but received ''"):
+            client.split.with_raw_response.get_completion(
+                split_job_id="",
+            )
+
 
 class TestAsyncSplit:
     parametrize = pytest.mark.parametrize(
@@ -573,5 +628,59 @@ class TestAsyncSplit:
     async def test_path_params_get(self, async_client: AsyncLlamaCloud) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `split_job_id` but received ''"):
             await async_client.split.with_raw_response.get(
+                split_job_id="",
+            )
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    async def test_method_get_completion(self, async_client: AsyncLlamaCloud) -> None:
+        split = await async_client.split.get_completion(
+            split_job_id="split_job_id",
+        )
+        assert_matches_type(SplitGetCompletionResponse, split, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    async def test_method_get_completion_with_all_params(self, async_client: AsyncLlamaCloud) -> None:
+        split = await async_client.split.get_completion(
+            split_job_id="split_job_id",
+            condition="processing",
+            organization_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            timeout_seconds=0,
+        )
+        assert_matches_type(SplitGetCompletionResponse, split, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    async def test_raw_response_get_completion(self, async_client: AsyncLlamaCloud) -> None:
+        response = await async_client.split.with_raw_response.get_completion(
+            split_job_id="split_job_id",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        split = await response.parse()
+        assert_matches_type(SplitGetCompletionResponse, split, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    async def test_streaming_response_get_completion(self, async_client: AsyncLlamaCloud) -> None:
+        async with async_client.split.with_streaming_response.get_completion(
+            split_job_id="split_job_id",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            split = await response.parse()
+            assert_matches_type(SplitGetCompletionResponse, split, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    async def test_path_params_get_completion(self, async_client: AsyncLlamaCloud) -> None:
+        with pytest.raises(ValueError, match=r"Expected a non-empty value for `split_job_id` but received ''"):
+            await async_client.split.with_raw_response.get_completion(
                 split_job_id="",
             )

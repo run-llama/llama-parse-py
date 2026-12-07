@@ -15,6 +15,7 @@ from llama_cloud.types import (
     ClassifyCancelResponse,
     ClassifyCreateResponse,
     ClassifyDeleteResponse,
+    ClassifyGetCompletionResponse,
 )
 from llama_cloud._utils import parse_datetime
 from llama_cloud.pagination import SyncPaginatedCursor, AsyncPaginatedCursor
@@ -292,6 +293,61 @@ class TestClassify:
                 job_id="",
             )
 
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    def test_method_get_completion(self, client: LlamaCloud) -> None:
+        classify = client.classify.get_completion(
+            job_id="job_id",
+        )
+        assert_matches_type(ClassifyGetCompletionResponse, classify, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    def test_method_get_completion_with_all_params(self, client: LlamaCloud) -> None:
+        classify = client.classify.get_completion(
+            job_id="job_id",
+            condition="running",
+            expand=["string"],
+            organization_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            timeout_seconds=0,
+        )
+        assert_matches_type(ClassifyGetCompletionResponse, classify, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    def test_raw_response_get_completion(self, client: LlamaCloud) -> None:
+        response = client.classify.with_raw_response.get_completion(
+            job_id="job_id",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        classify = response.parse()
+        assert_matches_type(ClassifyGetCompletionResponse, classify, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    def test_streaming_response_get_completion(self, client: LlamaCloud) -> None:
+        with client.classify.with_streaming_response.get_completion(
+            job_id="job_id",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            classify = response.parse()
+            assert_matches_type(ClassifyGetCompletionResponse, classify, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    def test_path_params_get_completion(self, client: LlamaCloud) -> None:
+        with pytest.raises(ValueError, match=r"Expected a non-empty value for `job_id` but received ''"):
+            client.classify.with_raw_response.get_completion(
+                job_id="",
+            )
+
 
 class TestAsyncClassify:
     parametrize = pytest.mark.parametrize(
@@ -562,5 +618,60 @@ class TestAsyncClassify:
     async def test_path_params_get(self, async_client: AsyncLlamaCloud) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `job_id` but received ''"):
             await async_client.classify.with_raw_response.get(
+                job_id="",
+            )
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    async def test_method_get_completion(self, async_client: AsyncLlamaCloud) -> None:
+        classify = await async_client.classify.get_completion(
+            job_id="job_id",
+        )
+        assert_matches_type(ClassifyGetCompletionResponse, classify, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    async def test_method_get_completion_with_all_params(self, async_client: AsyncLlamaCloud) -> None:
+        classify = await async_client.classify.get_completion(
+            job_id="job_id",
+            condition="running",
+            expand=["string"],
+            organization_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            project_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            timeout_seconds=0,
+        )
+        assert_matches_type(ClassifyGetCompletionResponse, classify, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    async def test_raw_response_get_completion(self, async_client: AsyncLlamaCloud) -> None:
+        response = await async_client.classify.with_raw_response.get_completion(
+            job_id="job_id",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        classify = await response.parse()
+        assert_matches_type(ClassifyGetCompletionResponse, classify, path=["response"])
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    async def test_streaming_response_get_completion(self, async_client: AsyncLlamaCloud) -> None:
+        async with async_client.classify.with_streaming_response.get_completion(
+            job_id="job_id",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            classify = await response.parse()
+            assert_matches_type(ClassifyGetCompletionResponse, classify, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @pytest.mark.skip(reason="Mock server tests are disabled")
+    @parametrize
+    async def test_path_params_get_completion(self, async_client: AsyncLlamaCloud) -> None:
+        with pytest.raises(ValueError, match=r"Expected a non-empty value for `job_id` but received ''"):
+            await async_client.classify.with_raw_response.get_completion(
                 job_id="",
             )

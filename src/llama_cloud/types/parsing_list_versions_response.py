@@ -29,6 +29,9 @@ class ParsingListVersionsResponse(BaseModel):
 
     agentic: List[
         Literal[
+            "2026-12-01",
+            "2026-11-30",
+            "2026-11-22",
             "2026-11-09",
             "2026-11-05",
             "2026-10-30",
@@ -89,6 +92,9 @@ class ParsingListVersionsResponse(BaseModel):
 
     agentic_plus: List[
         Literal[
+            "2026-11-30",
+            "2026-11-27",
+            "2026-11-26",
             "2026-11-19",
             "2026-11-18",
             "2026-11-17",
@@ -149,6 +155,10 @@ class ParsingListVersionsResponse(BaseModel):
 
     cost_effective: List[
         Literal[
+            "2026-12-01",
+            "2026-11-30",
+            "2026-11-24",
+            "2026-11-22",
             "2026-11-09",
             "2026-11-05",
             "2026-10-30",
@@ -172,7 +182,7 @@ class ParsingListVersionsResponse(BaseModel):
     ]
     """Versions for the cost_effective tier"""
 
-    fast: List[Literal["2026-11-12", "2026-06-15", "2025-12-11"]]
+    fast: List[Literal["2026-11-30", "2026-11-12", "2026-06-15", "2025-12-11"]]
     """Versions for the fast tier"""
 
     latest: Latest

@@ -48,17 +48,17 @@ class ParsingCreateParams(TypedDict, total=False):
     highest accuracy)
     """
 
-    version: Required[Union[Literal["latest", "2026-11-19", "2026-11-12", "2026-11-09"], str]]
+    version: Required[Union[Literal["latest", "2026-12-01", "2026-11-30"], str]]
     """Version for the selected tier.
 
     Use `latest`, or pin one of that tier's dated versions.
 
     Current `latest` by tier:
 
-    - `fast`: `2026-11-12`
-    - `cost_effective`: `2026-11-09`
-    - `agentic`: `2026-11-09`
-    - `agentic_plus`: `2026-11-19`
+    - `fast`: `2026-11-30`
+    - `cost_effective`: `2026-12-01`
+    - `agentic`: `2026-12-01`
+    - `agentic_plus`: `2026-11-30`
 
     Full list: `GET /api/v2/parse/versions`.
     """
@@ -438,6 +438,13 @@ class OutputOptions(TypedDict, total=False):
     markdown: OutputOptionsMarkdown
     """Markdown formatting options including table styles and link annotations"""
 
+    max_rows_per_table: Optional[int]
+    """Most rows in one table of a sheet, its repeated header row included.
+
+    A longer sheet comes back split across consecutive pages, each starting with the
+    sheet's first row as its header. Applies to spreadsheet inputs (CSV, TSV, XLSX)
+    """
+
     save_output_pdf: Optional[bool]
     """
     Save a PDF copy of the parsed document, retrievable via
@@ -639,7 +646,7 @@ class ProcessingOptionsAutoModeConfigurationParsingConf(TypedDict, total=False):
     tier: Optional[Literal["agentic", "agentic_plus", "cost_effective", "fast"]]
     """Override the parsing tier for matched pages. Must be paired with version"""
 
-    version: Union[Literal["latest", "2026-11-19", "2026-11-12", "2026-11-09"], str, None]
+    version: Union[Literal["latest", "2026-12-01", "2026-11-30"], str, None]
     """Version for the override tier.
 
     Required when `tier` is set. Use `latest`, or pin one of that tier's dated
@@ -647,10 +654,10 @@ class ProcessingOptionsAutoModeConfigurationParsingConf(TypedDict, total=False):
 
     Current `latest` by tier:
 
-    - `fast`: `2026-11-12`
-    - `cost_effective`: `2026-11-09`
-    - `agentic`: `2026-11-09`
-    - `agentic_plus`: `2026-11-19`
+    - `fast`: `2026-11-30`
+    - `cost_effective`: `2026-12-01`
+    - `agentic`: `2026-12-01`
+    - `agentic_plus`: `2026-11-30`
 
     Full list: `GET /api/v2/parse/versions`.
     """

@@ -22,6 +22,7 @@ from ...types import (
     extract_cancel_params,
     extract_create_params,
     extract_delete_params,
+    extract_get_completion_params,
     extract_generate_schema_params,
     extract_validate_schema_params,
 )
@@ -32,6 +33,7 @@ from ..._polling import (
     DEFAULT_TIMEOUT,
     BackoffStrategy,
     poll_until_complete,
+    long_poll_request_options,
     poll_until_complete_async,
 )
 from ..._resource import SyncAPIResource, AsyncAPIResource
@@ -472,6 +474,73 @@ class ExtractResource(SyncAPIResource):
             cast_to=ExtractV2Job,
         )
 
+    def get_completion(
+        self,
+        job_id: str,
+        *,
+        condition: Literal["running", "terminal"] | Omit = omit,
+        expand: SequenceNotStr[str] | Omit = omit,
+        organization_id: Optional[str] | Omit = omit,
+        project_id: Optional[str] | Omit = omit,
+        timeout_seconds: Optional[float] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> ExtractV2Job:
+        """
+        Get an extraction job once it reaches a status (long-polling).
+
+        The request stays open until the job reaches `condition` or `timeout_seconds`
+        passes, then returns the job as `GET /extract/{job_id}` does, `expand` included.
+        `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED; `running`
+        returns once the job has started or finished.
+
+        The `X-Wait-Outcome` header says why the request ended: `met` when the job
+        reached the condition, `timeout` when the wait ended before the job got there
+        (send the request again to keep waiting), and `skipped` when the server answered
+        without waiting (pause a second or two before asking again).
+
+        Args:
+          condition: How far along the job must be for the request to answer.
+
+          expand: Additional fields to include: configuration, extract_metadata, usage
+
+          timeout_seconds: Longest time to hold the request, in seconds. The server may answer sooner.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not job_id:
+            raise ValueError(f"Expected a non-empty value for `job_id` but received {job_id!r}")
+        return self._get(
+            path_template("/api/v2/extract/{job_id}/completion", job_id=job_id),
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {
+                        "condition": condition,
+                        "expand": expand,
+                        "organization_id": organization_id,
+                        "project_id": project_id,
+                        "timeout_seconds": timeout_seconds,
+                    },
+                    extract_get_completion_params.ExtractGetCompletionParams,
+                ),
+            ),
+            cast_to=ExtractV2Job,
+        )
+
     def validate_schema(
         self,
         *,
@@ -581,6 +650,22 @@ class ExtractResource(SyncAPIResource):
                 extra_body=extra_body,
             )
 
+        def long_poll(hold: float) -> ExtractV2Job:
+            return self._get(
+                path_template("/api/v2/extract/{job_id}/completion", job_id=job_id),
+                options=long_poll_request_options(
+                    hold,
+                    query=maybe_transform(
+                        {"organization_id": organization_id, "project_id": project_id},
+                        extract_get_params.ExtractGetParams,
+                    ),
+                    extra_headers=extra_headers,
+                    extra_query=extra_query,
+                    extra_body=extra_body,
+                ),
+                cast_to=ExtractV2Job,
+            )
+
         def is_complete(job: ExtractV2Job) -> bool:
             return job.status == "COMPLETED"
 
@@ -603,6 +688,7 @@ class ExtractResource(SyncAPIResource):
             timeout=timeout,
             backoff=backoff,
             verbose=verbose,
+            long_poll_fn=long_poll,
         )
 
     def run(
@@ -1113,6 +1199,73 @@ class AsyncExtractResource(AsyncAPIResource):
             cast_to=ExtractV2Job,
         )
 
+    async def get_completion(
+        self,
+        job_id: str,
+        *,
+        condition: Literal["running", "terminal"] | Omit = omit,
+        expand: SequenceNotStr[str] | Omit = omit,
+        organization_id: Optional[str] | Omit = omit,
+        project_id: Optional[str] | Omit = omit,
+        timeout_seconds: Optional[float] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> ExtractV2Job:
+        """
+        Get an extraction job once it reaches a status (long-polling).
+
+        The request stays open until the job reaches `condition` or `timeout_seconds`
+        passes, then returns the job as `GET /extract/{job_id}` does, `expand` included.
+        `terminal` (the default) waits for COMPLETED, FAILED or CANCELLED; `running`
+        returns once the job has started or finished.
+
+        The `X-Wait-Outcome` header says why the request ended: `met` when the job
+        reached the condition, `timeout` when the wait ended before the job got there
+        (send the request again to keep waiting), and `skipped` when the server answered
+        without waiting (pause a second or two before asking again).
+
+        Args:
+          condition: How far along the job must be for the request to answer.
+
+          expand: Additional fields to include: configuration, extract_metadata, usage
+
+          timeout_seconds: Longest time to hold the request, in seconds. The server may answer sooner.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not job_id:
+            raise ValueError(f"Expected a non-empty value for `job_id` but received {job_id!r}")
+        return await self._get(
+            path_template("/api/v2/extract/{job_id}/completion", job_id=job_id),
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=await async_maybe_transform(
+                    {
+                        "condition": condition,
+                        "expand": expand,
+                        "organization_id": organization_id,
+                        "project_id": project_id,
+                        "timeout_seconds": timeout_seconds,
+                    },
+                    extract_get_completion_params.ExtractGetCompletionParams,
+                ),
+            ),
+            cast_to=ExtractV2Job,
+        )
+
     async def validate_schema(
         self,
         *,
@@ -1222,6 +1375,22 @@ class AsyncExtractResource(AsyncAPIResource):
                 extra_body=extra_body,
             )
 
+        async def long_poll(hold: float) -> ExtractV2Job:
+            return await self._get(
+                path_template("/api/v2/extract/{job_id}/completion", job_id=job_id),
+                options=long_poll_request_options(
+                    hold,
+                    query=await async_maybe_transform(
+                        {"organization_id": organization_id, "project_id": project_id},
+                        extract_get_params.ExtractGetParams,
+                    ),
+                    extra_headers=extra_headers,
+                    extra_query=extra_query,
+                    extra_body=extra_body,
+                ),
+                cast_to=ExtractV2Job,
+            )
+
         def is_complete(job: ExtractV2Job) -> bool:
             return job.status == "COMPLETED"
 
@@ -1244,6 +1413,7 @@ class AsyncExtractResource(AsyncAPIResource):
             timeout=timeout,
             backoff=backoff,
             verbose=verbose,
+            long_poll_fn=long_poll,
         )
 
     async def run(
@@ -1355,6 +1525,9 @@ class ExtractResourceWithRawResponse:
         self.get = to_raw_response_wrapper(
             extract.get,
         )
+        self.get_completion = to_raw_response_wrapper(
+            extract.get_completion,
+        )
         self.validate_schema = to_raw_response_wrapper(
             extract.validate_schema,
         )
@@ -1385,6 +1558,9 @@ class AsyncExtractResourceWithRawResponse:
         )
         self.get = async_to_raw_response_wrapper(
             extract.get,
+        )
+        self.get_completion = async_to_raw_response_wrapper(
+            extract.get_completion,
         )
         self.validate_schema = async_to_raw_response_wrapper(
             extract.validate_schema,
@@ -1417,6 +1593,9 @@ class ExtractResourceWithStreamingResponse:
         self.get = to_streamed_response_wrapper(
             extract.get,
         )
+        self.get_completion = to_streamed_response_wrapper(
+            extract.get_completion,
+        )
         self.validate_schema = to_streamed_response_wrapper(
             extract.validate_schema,
         )
@@ -1447,6 +1626,9 @@ class AsyncExtractResourceWithStreamingResponse:
         )
         self.get = async_to_streamed_response_wrapper(
             extract.get,
+        )
+        self.get_completion = async_to_streamed_response_wrapper(
+            extract.get_completion,
         )
         self.validate_schema = async_to_streamed_response_wrapper(
             extract.validate_schema,

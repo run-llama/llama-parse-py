@@ -59,6 +59,7 @@ from llama_cloud.types import (
     SplitListResponse,
     SplitCancelResponse,
     SplitGetResponse,
+    SplitGetCompletionResponse,
 )
 ```
 
@@ -69,6 +70,7 @@ Methods:
 - <code title="delete /api/v1/split/jobs/{split_job_id}">client.split.<a href="./src/llama_cloud/resources/split.py">delete</a>(split_job_id, \*\*<a href="src/llama_cloud/types/split_delete_params.py">params</a>) -> object</code>
 - <code title="post /api/v1/split/jobs/{split_job_id}/cancel">client.split.<a href="./src/llama_cloud/resources/split.py">cancel</a>(split_job_id, \*\*<a href="src/llama_cloud/types/split_cancel_params.py">params</a>) -> <a href="./src/llama_cloud/types/split_cancel_response.py">SplitCancelResponse</a></code>
 - <code title="get /api/v1/split/jobs/{split_job_id}">client.split.<a href="./src/llama_cloud/resources/split.py">get</a>(split_job_id, \*\*<a href="src/llama_cloud/types/split_get_params.py">params</a>) -> <a href="./src/llama_cloud/types/split_get_response.py">SplitGetResponse</a></code>
+- <code title="get /api/v1/split/jobs/{split_job_id}/completion">client.split.<a href="./src/llama_cloud/resources/split.py">get_completion</a>(split_job_id, \*\*<a href="src/llama_cloud/types/split_get_completion_params.py">params</a>) -> <a href="./src/llama_cloud/types/split_get_completion_response.py">SplitGetCompletionResponse</a></code>
 
 # Parsing
 
@@ -105,6 +107,7 @@ from llama_cloud.types import (
     ParsingDeleteResponse,
     ParsingCancelResponse,
     ParsingGetResponse,
+    ParsingGetCompletionResponse,
     ParsingListVersionsResponse,
 )
 ```
@@ -116,6 +119,7 @@ Methods:
 - <code title="delete /api/v2/parse/{job_id}">client.parsing.<a href="./src/llama_cloud/resources/parsing.py">delete</a>(job_id, \*\*<a href="src/llama_cloud/types/parsing_delete_params.py">params</a>) -> <a href="./src/llama_cloud/types/parsing_delete_response.py">ParsingDeleteResponse</a></code>
 - <code title="post /api/v2/parse/{job_id}/cancel">client.parsing.<a href="./src/llama_cloud/resources/parsing.py">cancel</a>(job_id, \*\*<a href="src/llama_cloud/types/parsing_cancel_params.py">params</a>) -> <a href="./src/llama_cloud/types/parsing_cancel_response.py">ParsingCancelResponse</a></code>
 - <code title="get /api/v2/parse/{job_id}">client.parsing.<a href="./src/llama_cloud/resources/parsing.py">get</a>(job_id, \*\*<a href="src/llama_cloud/types/parsing_get_params.py">params</a>) -> <a href="./src/llama_cloud/types/parsing_get_response.py">ParsingGetResponse</a></code>
+- <code title="get /api/v2/parse/{job_id}/completion">client.parsing.<a href="./src/llama_cloud/resources/parsing.py">get_completion</a>(job_id, \*\*<a href="src/llama_cloud/types/parsing_get_completion_params.py">params</a>) -> <a href="./src/llama_cloud/types/parsing_get_completion_response.py">ParsingGetCompletionResponse</a></code>
 - <code title="get /api/v2/parse/versions">client.parsing.<a href="./src/llama_cloud/resources/parsing.py">list_versions</a>() -> <a href="./src/llama_cloud/types/parsing_list_versions_response.py">ParsingListVersionsResponse</a></code>
 
 # Extract
@@ -145,6 +149,7 @@ Methods:
 - <code title="post /api/v2/extract/{job_id}/cancel">client.extract.<a href="./src/llama_cloud/resources/extract/extract.py">cancel</a>(job_id, \*\*<a href="src/llama_cloud/types/extract_cancel_params.py">params</a>) -> <a href="./src/llama_cloud/types/extract_v2_job.py">ExtractV2Job</a></code>
 - <code title="post /api/v2/extract/schema/generate">client.extract.<a href="./src/llama_cloud/resources/extract/extract.py">generate_schema</a>(\*\*<a href="src/llama_cloud/types/extract_generate_schema_params.py">params</a>) -> <a href="./src/llama_cloud/types/configuration_create.py">ConfigurationCreate</a></code>
 - <code title="get /api/v2/extract/{job_id}">client.extract.<a href="./src/llama_cloud/resources/extract/extract.py">get</a>(job_id, \*\*<a href="src/llama_cloud/types/extract_get_params.py">params</a>) -> <a href="./src/llama_cloud/types/extract_v2_job.py">ExtractV2Job</a></code>
+- <code title="get /api/v2/extract/{job_id}/completion">client.extract.<a href="./src/llama_cloud/resources/extract/extract.py">get_completion</a>(job_id, \*\*<a href="src/llama_cloud/types/extract_get_completion_params.py">params</a>) -> <a href="./src/llama_cloud/types/extract_v2_job.py">ExtractV2Job</a></code>
 - <code title="post /api/v2/extract/schema/validation">client.extract.<a href="./src/llama_cloud/resources/extract/extract.py">validate_schema</a>(\*\*<a href="src/llama_cloud/types/extract_validate_schema_params.py">params</a>) -> <a href="./src/llama_cloud/types/extract_v2_schema_validate_response.py">ExtractV2SchemaValidateResponse</a></code>
 
 ## Review
@@ -209,6 +214,7 @@ from llama_cloud.types import (
     ClassifyDeleteResponse,
     ClassifyCancelResponse,
     ClassifyGetResponse,
+    ClassifyGetCompletionResponse,
 )
 ```
 
@@ -219,6 +225,7 @@ Methods:
 - <code title="delete /api/v2/classify/{job_id}">client.classify.<a href="./src/llama_cloud/resources/classify.py">delete</a>(job_id, \*\*<a href="src/llama_cloud/types/classify_delete_params.py">params</a>) -> <a href="./src/llama_cloud/types/classify_delete_response.py">ClassifyDeleteResponse</a></code>
 - <code title="post /api/v2/classify/{job_id}/cancel">client.classify.<a href="./src/llama_cloud/resources/classify.py">cancel</a>(job_id, \*\*<a href="src/llama_cloud/types/classify_cancel_params.py">params</a>) -> <a href="./src/llama_cloud/types/classify_cancel_response.py">ClassifyCancelResponse</a></code>
 - <code title="get /api/v2/classify/{job_id}">client.classify.<a href="./src/llama_cloud/resources/classify.py">get</a>(job_id, \*\*<a href="src/llama_cloud/types/classify_get_params.py">params</a>) -> <a href="./src/llama_cloud/types/classify_get_response.py">ClassifyGetResponse</a></code>
+- <code title="get /api/v2/classify/{job_id}/completion">client.classify.<a href="./src/llama_cloud/resources/classify.py">get_completion</a>(job_id, \*\*<a href="src/llama_cloud/types/classify_get_completion_params.py">params</a>) -> <a href="./src/llama_cloud/types/classify_get_completion_response.py">ClassifyGetCompletionResponse</a></code>
 
 # Configurations
 
