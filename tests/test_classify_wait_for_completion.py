@@ -134,7 +134,7 @@ async def test_wait_for_completion_async_times_out() -> None:
         )
 
     # The last job read stays reachable, so the caller can keep waiting or cancel it.
-    assert raised.value.status.id == "clj-test"
+    assert raised.value.job_state.id == "clj-test"
 
 
 @pytest.mark.asyncio
