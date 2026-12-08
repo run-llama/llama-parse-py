@@ -92,6 +92,13 @@ class TableItem(BaseModel):
     styled cell by address, with its text and background colors
     """
 
+    description: Optional[str] = None
+    """
+    Agentic Max: a short generated description of the table or of the chart it was
+    transcribed from. Model-written, not printed on the page; absent when not
+    generated
+    """
+
     merged_from_pages: Optional[List[int]] = None
     """
     List of page numbers with tables that were merged into this table (e.g., [1, 2,
