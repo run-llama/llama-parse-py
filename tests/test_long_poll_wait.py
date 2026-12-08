@@ -199,3 +199,23 @@ async def test_async_split_run_waits_on_the_created_job(respx_mock: MockRouter) 
     assert created.call_count == 1
     # The wait is scoped to the project the job was created in.
     assert _params(held)["project_id"] == "prj-test"
+
+
+@pytest.mark.respx(base_url=BASE_URL, assert_all_called=False)
+def test_cancelled_classify_job_raises(respx_mock: MockRouter) -> None:
+    respx_mock.get("/api/v2/classify/clj-1/completion").mock(
+        return_value=httpx.Response(200, json={"id": "clj-1", "status": "CANCELLED"})
+    )
+
+    with pytest.raises(PollingError, match="CANCELLED"):
+        _client().classify.wait_for_completion("clj-1", polling_interval=0.0, timeout=1.0)
+
+
+@pytest.mark.respx(base_url=BASE_URL, assert_all_called=False)
+def test_cancelled_beta_split_job_raises(respx_mock: MockRouter) -> None:
+    respx_mock.get("/api/v1/beta/split/jobs/spl-1").mock(
+        return_value=httpx.Response(200, json={"id": "spl-1", "status": "cancelled"})
+    )
+
+    with pytest.raises(PollingError, match="cancelled"):
+        _client().beta.split.wait_for_completion("spl-1", polling_interval=0.0, max_interval=0.0, timeout=1.0)

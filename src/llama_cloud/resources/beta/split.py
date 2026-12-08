@@ -288,7 +288,7 @@ class SplitResource(SyncAPIResource):
         Raises:
             PollingTimeoutError: If the job doesn't complete within the timeout period
 
-            PollingError: If the job fails
+            PollingError: If the job fails or is cancelled
 
         Example:
             ```python
@@ -399,7 +399,7 @@ class SplitResource(SyncAPIResource):
         Raises:
             PollingTimeoutError: If the job doesn't complete within the timeout period
 
-            PollingError: If the job fails
+            PollingError: If the job fails or is cancelled
 
         Example:
             ```python
@@ -438,7 +438,7 @@ class SplitResource(SyncAPIResource):
             return job.status == "completed"
 
         def is_error(job: SplitGetResponse) -> bool:
-            return job.status == "failed"
+            return job.status in ("failed", "cancelled")
 
         def get_error_message(job: SplitGetResponse) -> str:
             error_parts = [f"Job {split_job_id} failed with status: {job.status}"]
@@ -711,7 +711,7 @@ class AsyncSplitResource(AsyncAPIResource):
         Raises:
             PollingTimeoutError: If the job doesn't complete within the timeout period
 
-            PollingError: If the job fails
+            PollingError: If the job fails or is cancelled
 
         Example:
             ```python
@@ -822,7 +822,7 @@ class AsyncSplitResource(AsyncAPIResource):
         Raises:
             PollingTimeoutError: If the job doesn't complete within the timeout period
 
-            PollingError: If the job fails
+            PollingError: If the job fails or is cancelled
 
         Example:
             ```python
@@ -861,7 +861,7 @@ class AsyncSplitResource(AsyncAPIResource):
             return job.status == "completed"
 
         def is_error(job: SplitGetResponse) -> bool:
-            return job.status == "failed"
+            return job.status in ("failed", "cancelled")
 
         def get_error_message(job: SplitGetResponse) -> str:
             error_parts = [f"Job {split_job_id} failed with status: {job.status}"]
