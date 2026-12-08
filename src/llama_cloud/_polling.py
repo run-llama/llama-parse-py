@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 import asyncio
-from typing import Literal, TypeVar, Callable, Optional, Awaitable
+from typing import Any, Literal, TypeVar, Callable, Optional, Awaitable
 from logging import getLogger
 from typing_extensions import ParamSpec
 
@@ -24,15 +24,26 @@ LONG_POLL_TIMEOUT_MARGIN_SECONDS = 15.0  # HTTP timeout above the hold
 
 
 class PollingTimeoutError(Exception):
-    """Raised when polling times out before completion."""
+    """Raised when polling times out before completion.
 
-    pass
+    `status` holds the last job state read, so the caller can keep waiting on or
+    cancel a job that `run()` or `parse()` created.
+    """
+
+    def __init__(self, *args: object, status: Any = None) -> None:
+        super().__init__(*args)
+        self.status: Any = status
 
 
 class PollingError(Exception):
-    """Raised when a job fails during polling."""
+    """Raised when a job fails or is cancelled during polling.
 
-    pass
+    `status` holds the job state that ended the wait.
+    """
+
+    def __init__(self, *args: object, status: Any = None) -> None:
+        super().__init__(*args)
+        self.status: Any = status
 
 
 def _calculate_next_interval(
@@ -142,12 +153,12 @@ def poll_until_complete(
         # Check if error
         if is_error_fn(status):
             error_msg = get_error_message_fn(status)
-            raise PollingError(error_msg)
+            raise PollingError(error_msg, status=status)
 
         # Check timeout
         elapsed = time.time() - start_time
         if elapsed > timeout:
-            raise PollingTimeoutError(f"Polling timed out after {elapsed:.1f}s (timeout: {timeout}s)")
+            raise PollingTimeoutError(f"Polling timed out after {elapsed:.1f}s (timeout: {timeout}s)", status=status)
 
         # Print progress
         if verbose and tries % 10 == 0:
@@ -231,15 +242,12 @@ async def poll_until_complete_async(
         # Check if error
         if is_error_fn(status):
             error_msg = get_error_message_fn(status)
-            logger.error(f"A job failed with error: {error_msg}")
-            return status
+            raise PollingError(error_msg, status=status)
 
         # Check timeout
         elapsed = time.time() - start_time
         if elapsed > timeout:
-            error_msg = f"Polling timed out after {elapsed:.1f}s (timeout: {timeout}s)"
-            logger.error(error_msg)
-            return status
+            raise PollingTimeoutError(f"Polling timed out after {elapsed:.1f}s (timeout: {timeout}s)", status=status)
 
         # Print progress
         if verbose and tries % 10 == 0:
