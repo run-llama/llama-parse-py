@@ -74,6 +74,9 @@ class Job(BaseModel):
     created_at: Optional[datetime] = None
     """Creation datetime"""
 
+    error_code: Optional[str] = None
+    """Machine-readable failure reason when status is FAILED; null if it has no code"""
+
     error_message: Optional[str] = None
     """Error details when status is FAILED"""
 
