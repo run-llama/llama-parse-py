@@ -71,7 +71,7 @@ class PipelineUpdateParams(TypedDict, total=False):
     """
 
     status: Optional[str]
-    """Status of the pipeline deployment."""
+    """Ignored; the server sets the pipeline's status."""
 
     transform_config: Optional[TransformConfig]
     """Configuration for the transformation."""
