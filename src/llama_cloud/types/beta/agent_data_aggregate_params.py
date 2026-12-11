@@ -43,9 +43,9 @@ class AgentDataAggregateParams(TypedDict, total=False):
     """The offset to start from. If not provided, the first page is returned"""
 
     order_by: Optional[str]
-    """A comma-separated list of fields to order by, sorted in ascending order.
-
-    Use 'field_name desc' to specify descending order.
+    """
+    Comma-separated group_by fields to sort groups by; append ' desc' for
+    descending.
     """
 
     page_size: Optional[int]
