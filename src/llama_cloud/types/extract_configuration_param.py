@@ -102,7 +102,7 @@ class ExtractConfigurationParam(TypedDict, total=False):
     tier: Literal["agentic", "agentic_plus", "cost_effective", "turbo"]
     """
     Extract tier: cost_effective (5 credits/page), agentic (15 credits/page),
-    agentic_plus (50 credits/page), or turbo (35 credits/page)
+    agentic_plus (50 credits/page), or turbo (10 credits/page)
     """
 
     version: str
