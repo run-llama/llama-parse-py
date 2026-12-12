@@ -205,7 +205,7 @@ class ClassifyResource(SyncAPIResource):
         Raises:
             PollingTimeoutError: If the job doesn't complete within the timeout period
 
-            PollingError: If the job fails
+            PollingError: If the job fails or is cancelled
 
         Example:
             ```python
@@ -251,7 +251,7 @@ class ClassifyResource(SyncAPIResource):
             return job.status == "COMPLETED"
 
         def is_error(job: ClassifyGetResponse) -> bool:
-            return job.status == "FAILED"
+            return job.status in ("FAILED", "CANCELLED")
 
         def get_error_message(job: ClassifyGetResponse) -> str:
             error_parts = [f"Job {job_id} failed with status: {job.status}"]
@@ -811,7 +811,7 @@ class AsyncClassifyResource(AsyncAPIResource):
         Raises:
             PollingTimeoutError: If the job doesn't complete within the timeout period
 
-            PollingError: If the job fails
+            PollingError: If the job fails or is cancelled
 
         Example:
             ```python
@@ -857,7 +857,7 @@ class AsyncClassifyResource(AsyncAPIResource):
             return job.status == "COMPLETED"
 
         def is_error(job: ClassifyGetResponse) -> bool:
-            return job.status == "FAILED"
+            return job.status in ("FAILED", "CANCELLED")
 
         def get_error_message(job: ClassifyGetResponse) -> str:
             error_parts = [f"Job {job_id} failed with status: {job.status}"]

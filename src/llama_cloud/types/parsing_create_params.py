@@ -48,7 +48,7 @@ class ParsingCreateParams(TypedDict, total=False):
     highest accuracy)
     """
 
-    version: Required[Union[Literal["latest", "2026-12-01", "2026-11-30"], str]]
+    version: Required[Union[Literal["latest", "2026-12-12", "2026-12-07", "2026-11-30"], str]]
     """Version for the selected tier.
 
     Use `latest`, or pin one of that tier's dated versions.
@@ -56,9 +56,9 @@ class ParsingCreateParams(TypedDict, total=False):
     Current `latest` by tier:
 
     - `fast`: `2026-11-30`
-    - `cost_effective`: `2026-12-01`
-    - `agentic`: `2026-12-01`
-    - `agentic_plus`: `2026-11-30`
+    - `cost_effective`: `2026-12-07`
+    - `agentic`: `2026-12-07`
+    - `agentic_plus`: `2026-12-12`
 
     Full list: `GET /api/v2/parse/versions`.
     """
@@ -263,6 +263,15 @@ class InputOptionsSpreadsheet(TypedDict, total=False):
 
     Useful when spreadsheets contain several data regions separated by blank
     rows/columns
+    """
+
+    extract_cell_styles: Optional[bool]
+    """Keep cell styling from .xlsx, .xlsm and .xls sheets.
+
+    Bold, italic, strikethrough and underline are marked in table cells: &lt;b&gt;,
+    &lt;i&gt;, &lt;s&gt;, &lt;u&gt; in HTML tables, which also carry text and
+    background colors as the cell's style, and \\**_, _, ~~, &lt;u&gt; in Markdown
+    tables. Every styled cell is also listed on table items as cell_styles
     """
 
     force_formula_computation_in_sheets: Optional[bool]
@@ -646,7 +655,7 @@ class ProcessingOptionsAutoModeConfigurationParsingConf(TypedDict, total=False):
     tier: Optional[Literal["agentic", "agentic_plus", "cost_effective", "fast"]]
     """Override the parsing tier for matched pages. Must be paired with version"""
 
-    version: Union[Literal["latest", "2026-12-01", "2026-11-30"], str, None]
+    version: Union[Literal["latest", "2026-12-12", "2026-12-07", "2026-11-30"], str, None]
     """Version for the override tier.
 
     Required when `tier` is set. Use `latest`, or pin one of that tier's dated
@@ -655,9 +664,9 @@ class ProcessingOptionsAutoModeConfigurationParsingConf(TypedDict, total=False):
     Current `latest` by tier:
 
     - `fast`: `2026-11-30`
-    - `cost_effective`: `2026-12-01`
-    - `agentic`: `2026-12-01`
-    - `agentic_plus`: `2026-11-30`
+    - `cost_effective`: `2026-12-07`
+    - `agentic`: `2026-12-07`
+    - `agentic_plus`: `2026-12-12`
 
     Full list: `GET /api/v2/parse/versions`.
     """

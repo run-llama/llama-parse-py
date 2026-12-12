@@ -170,16 +170,6 @@ Methods:
 - <code title="post /api/v2/extract/{job_id}/review/reject">client.extract.review.<a href="./src/llama_cloud/resources/extract/review.py">reject</a>(job_id, \*\*<a href="src/llama_cloud/types/extract/review_reject_params.py">params</a>) -> <a href="./src/llama_cloud/types/extract/extract_review.py">ExtractReview</a></code>
 - <code title="post /api/v2/extract/{job_id}/review/reopen">client.extract.review.<a href="./src/llama_cloud/resources/extract/review.py">reopen</a>(job_id, \*\*<a href="src/llama_cloud/types/extract/review_reopen_params.py">params</a>) -> <a href="./src/llama_cloud/types/extract/extract_review.py">ExtractReview</a></code>
 
-# Classifier
-
-## Jobs
-
-Types:
-
-```python
-from llama_cloud.types.classifier import ClassifierRule, ClassifyJob, ClassifyParsingConfiguration
-```
-
 # Batches
 
 Types:

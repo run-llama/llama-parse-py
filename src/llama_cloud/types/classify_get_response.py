@@ -14,9 +14,15 @@ __all__ = ["ClassifyGetResponse", "Usage"]
 class Usage(BaseModel):
     """Usage recorded against a classify job.
 
-    Classify bills through the parse job it runs on a file input, so that parse
-    job's credits are the whole total. A job run on a parse job you created bills
-    nothing of its own: ``parse_credits`` is null and ``credits`` is 0.
+    A job on a file input totals the classification and the parse job Classify
+    ran; ``credits`` stays null until both are recorded. A job run on a parse job
+    you created bills only the classification: ``parse_credits`` is null.
+    """
+
+    classify_credits: Optional[float] = None
+    """Credits billed for the classification itself.
+
+    0 when not charged; null until recorded.
     """
 
     credits: Optional[float] = None
@@ -74,7 +80,7 @@ class ClassifyGetResponse(BaseModel):
     usage: Optional[Usage] = None
     """Usage recorded against a classify job.
 
-    Classify bills through the parse job it runs on a file input, so that parse
-    job's credits are the whole total. A job run on a parse job you created bills
-    nothing of its own: `parse_credits` is null and `credits` is 0.
+    A job on a file input totals the classification and the parse job Classify ran;
+    `credits` stays null until both are recorded. A job run on a parse job you
+    created bills only the classification: `parse_credits` is null.
     """

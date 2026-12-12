@@ -112,13 +112,29 @@ async def test_wait_for_completion_async_completed() -> None:
 
 
 @pytest.mark.asyncio
-async def test_wait_for_completion_async_failed_returns_final_status() -> None:
+async def test_wait_for_completion_async_failed_raises() -> None:
     client = AsyncLlamaCloud(api_key="test", base_url="http://unused")
     client.classify.get = _AsyncStubSequence([_make_job("FAILED", error_message="boom")])  # type: ignore[method-assign]
 
-    # The async polling helper logs and returns rather than raising; mirror that behavior here.
-    result = await client.classify.wait_for_completion("clj-test", polling_interval=0.0, max_interval=0.0)
-    assert result.status == "FAILED"
+    with pytest.raises(PollingError, match="boom"):
+        await client.classify.wait_for_completion("clj-test", polling_interval=0.0, max_interval=0.0)
+
+
+@pytest.mark.asyncio
+async def test_wait_for_completion_async_times_out() -> None:
+    client = AsyncLlamaCloud(api_key="test", base_url="http://unused")
+    client.classify.get = _AsyncStubSequence([_make_job("RUNNING")])  # type: ignore[method-assign]
+
+    with pytest.raises(PollingTimeoutError) as raised:
+        await client.classify.wait_for_completion(
+            "clj-test",
+            polling_interval=0.01,
+            max_interval=0.01,
+            timeout=0.01,
+        )
+
+    # The last job read stays reachable, so the caller can keep waiting or cancel it.
+    assert raised.value.job_state.id == "clj-test"
 
 
 @pytest.mark.asyncio
