@@ -96,7 +96,8 @@ class ExtractV2Job(BaseModel):
     ] = None
     """Extracted data conforming to the data_schema.
 
-    Returns a single object for per_doc, or an array for per_page / per_table_row.
+    Returns a single object by default, or an array for deprecated per_page /
+    per_table_row targets.
     """
 
     metadata: Optional[Metadata] = None
