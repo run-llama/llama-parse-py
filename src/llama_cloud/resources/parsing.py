@@ -19,7 +19,7 @@ from ..types import (
 )
 from .._files import to_httpx_files, async_to_httpx_files
 from .._types import Body, Omit, Query, Headers, NotGiven, FileTypes, SequenceNotStr, omit, not_given
-from .._utils import path_template, maybe_transform, async_maybe_transform
+from .._utils import transform, path_template, async_transform, maybe_transform, async_maybe_transform
 from .._compat import cached_property
 from .._polling import (
     DEFAULT_TIMEOUT,
@@ -47,6 +47,13 @@ from ..types.parsing_list_versions_response import ParsingListVersionsResponse
 from ..types.parsing_get_completion_response import ParsingGetCompletionResponse
 
 __all__ = ["ParsingResource", "AsyncParsingResource"]
+
+# The fields create() sends in the upload configuration: every create field except the two that
+# go in the query string. Read from the generated params, so a field the API adds is included.
+_UPLOAD_CONFIGURATION_FIELDS = (
+    parsing_create_params.ParsingCreateParams.__required_keys__
+    | parsing_create_params.ParsingCreateParams.__optional_keys__
+) - {"organization_id", "project_id"}
 
 
 def _job_of(response: ParsingGetResponse) -> ParsingCreateResponse:
@@ -225,26 +232,14 @@ class ParsingResource(SyncAPIResource):
         """
         # If file is provided, use multipart upload endpoint
         if upload_file is not omit and upload_file is not None:
-            # Prepare configuration as JSON string
-            configuration = {
-                "tier": tier,
-                "version": version,
-                "agentic_options": agentic_options if agentic_options is not omit else None,
-                "client_name": client_name if client_name is not omit else None,
-                "crop_box": crop_box if crop_box is not omit else None,
-                "disable_cache": disable_cache if disable_cache is not omit else None,
-                "fast_options": fast_options if fast_options is not omit else None,
-                "http_proxy": http_proxy if http_proxy is not omit else None,
-                "input_options": input_options if input_options is not omit else None,
-                "output_options": output_options if output_options is not omit else None,
-                "page_ranges": page_ranges if page_ranges is not omit else None,
-                "processing_control": processing_control if processing_control is not omit else None,
-                "processing_options": processing_options if processing_options is not omit else None,
-                "source_url": source_url if source_url is not omit else None,
-                "webhook_configurations": webhook_configurations if webhook_configurations is not omit else None,
-            }
-            # Remove None values
-            configuration = {k: v for k, v in configuration.items() if v is not None}
+            # Every given create field goes in the configuration, as the TypeScript SDK sends it.
+            # The upload endpoint answers a field it doesn't take (such as file_id) with a 422.
+            arguments = locals()
+            transformed = transform(
+                {key: arguments.get(key, omit) for key in _UPLOAD_CONFIGURATION_FIELDS},
+                parsing_create_params.ParsingCreateParams,
+            )
+            configuration = {key: value for key, value in transformed.items() if value is not None}
 
             # Convert file for upload
             httpx_files = to_httpx_files({"file": cast(FileTypes, upload_file)})
@@ -653,6 +648,7 @@ class ParsingResource(SyncAPIResource):
         project_id: Optional[str] | Omit = omit,
         agentic_options: Optional[parsing_create_params.AgenticOptions] | Omit = omit,
         client_name: Optional[str] | Omit = omit,
+        configuration_id: Optional[str] | Omit = omit,
         crop_box: parsing_create_params.CropBox | Omit = omit,
         disable_cache: Optional[bool] | Omit = omit,
         expand: SequenceNotStr[str] | Omit = omit,
@@ -666,6 +662,8 @@ class ParsingResource(SyncAPIResource):
         processing_control: parsing_create_params.ProcessingControl | Omit = omit,
         processing_options: parsing_create_params.ProcessingOptions | Omit = omit,
         source_url: Optional[str] | Omit = omit,
+        user_metadata: Optional[Dict[str, str]] | Omit = omit,
+        webhook_configuration_ids: Optional[SequenceNotStr[str]] | Omit = omit,
         webhook_configurations: Iterable[parsing_create_params.WebhookConfiguration] | Omit = omit,
         image_filenames: Optional[str] | Omit = omit,
         # Polling parameters
@@ -699,6 +697,9 @@ class ParsingResource(SyncAPIResource):
 
             client_name: Name of the client making the parsing request
 
+            configuration_id: ID of a saved parse configuration. When set, `tier` and `version` default to the
+              saved configuration's values — omit them or pass `'configured'`.
+
             crop_box: Document crop box boundaries
 
             disable_cache: Whether to disable caching for this parsing job
@@ -727,6 +728,10 @@ class ParsingResource(SyncAPIResource):
             processing_options: Processing options shared across all tiers
 
             source_url: Source URL to fetch document from
+
+            user_metadata: Arbitrary key/value tags to attach to this job. Returned when retrieving the job.
+
+            webhook_configuration_ids: IDs of saved webhook configurations to notify for this job.
 
             webhook_configurations: List of webhook configurations for notifications
 
@@ -789,6 +794,7 @@ class ParsingResource(SyncAPIResource):
             project_id=project_id,
             agentic_options=agentic_options,
             client_name=client_name,
+            configuration_id=configuration_id,
             crop_box=crop_box,
             disable_cache=disable_cache,
             fast_options=fast_options,
@@ -801,6 +807,8 @@ class ParsingResource(SyncAPIResource):
             processing_control=processing_control,
             processing_options=processing_options,
             source_url=source_url,
+            user_metadata=user_metadata,
+            webhook_configuration_ids=webhook_configuration_ids,
             webhook_configurations=webhook_configurations,
             extra_headers=extra_headers,
             extra_query=extra_query,
@@ -1150,26 +1158,14 @@ class AsyncParsingResource(AsyncAPIResource):
         """
         # If upload_file is provided, use multipart upload endpoint
         if upload_file is not omit and upload_file is not None:
-            # Prepare configuration as JSON string
-            configuration = {
-                "tier": tier,
-                "version": version,
-                "agentic_options": agentic_options if agentic_options is not omit else None,
-                "client_name": client_name if client_name is not omit else None,
-                "crop_box": crop_box if crop_box is not omit else None,
-                "disable_cache": disable_cache if disable_cache is not omit else None,
-                "fast_options": fast_options if fast_options is not omit else None,
-                "http_proxy": http_proxy if http_proxy is not omit else None,
-                "input_options": input_options if input_options is not omit else None,
-                "output_options": output_options if output_options is not omit else None,
-                "page_ranges": page_ranges if page_ranges is not omit else None,
-                "processing_control": processing_control if processing_control is not omit else None,
-                "processing_options": processing_options if processing_options is not omit else None,
-                "source_url": source_url if source_url is not omit else None,
-                "webhook_configurations": webhook_configurations if webhook_configurations is not omit else None,
-            }
-            # Remove None values
-            configuration = {k: v for k, v in configuration.items() if v is not None}
+            # Every given create field goes in the configuration, as the TypeScript SDK sends it.
+            # The upload endpoint answers a field it doesn't take (such as file_id) with a 422.
+            arguments = locals()
+            transformed = await async_transform(
+                {key: arguments.get(key, omit) for key in _UPLOAD_CONFIGURATION_FIELDS},
+                parsing_create_params.ParsingCreateParams,
+            )
+            configuration = {key: value for key, value in transformed.items() if value is not None}
 
             # Convert file for upload
             httpx_files = await async_to_httpx_files({"file": cast(FileTypes, upload_file)})
@@ -1578,6 +1574,7 @@ class AsyncParsingResource(AsyncAPIResource):
         project_id: Optional[str] | Omit = omit,
         agentic_options: Optional[parsing_create_params.AgenticOptions] | Omit = omit,
         client_name: Optional[str] | Omit = omit,
+        configuration_id: Optional[str] | Omit = omit,
         crop_box: parsing_create_params.CropBox | Omit = omit,
         disable_cache: Optional[bool] | Omit = omit,
         expand: SequenceNotStr[str] | Omit = omit,
@@ -1591,6 +1588,8 @@ class AsyncParsingResource(AsyncAPIResource):
         processing_control: parsing_create_params.ProcessingControl | Omit = omit,
         processing_options: parsing_create_params.ProcessingOptions | Omit = omit,
         source_url: Optional[str] | Omit = omit,
+        user_metadata: Optional[Dict[str, str]] | Omit = omit,
+        webhook_configuration_ids: Optional[SequenceNotStr[str]] | Omit = omit,
         webhook_configurations: Iterable[parsing_create_params.WebhookConfiguration] | Omit = omit,
         image_filenames: Optional[str] | Omit = omit,
         # Polling parameters
@@ -1624,6 +1623,9 @@ class AsyncParsingResource(AsyncAPIResource):
 
             client_name: Name of the client making the parsing request
 
+            configuration_id: ID of a saved parse configuration. When set, `tier` and `version` default to the
+              saved configuration's values — omit them or pass `'configured'`.
+
             crop_box: Document crop box boundaries
 
             disable_cache: Whether to disable caching for this parsing job
@@ -1652,6 +1654,10 @@ class AsyncParsingResource(AsyncAPIResource):
             processing_options: Processing options shared across all tiers
 
             source_url: Source URL to fetch document from
+
+            user_metadata: Arbitrary key/value tags to attach to this job. Returned when retrieving the job.
+
+            webhook_configuration_ids: IDs of saved webhook configurations to notify for this job.
 
             webhook_configurations: List of webhook configurations for notifications
 
@@ -1713,6 +1719,7 @@ class AsyncParsingResource(AsyncAPIResource):
             project_id=project_id,
             agentic_options=agentic_options,
             client_name=client_name,
+            configuration_id=configuration_id,
             crop_box=crop_box,
             disable_cache=disable_cache,
             fast_options=fast_options,
@@ -1726,6 +1733,8 @@ class AsyncParsingResource(AsyncAPIResource):
             processing_options=processing_options,
             source_url=source_url,
             version=version,
+            user_metadata=user_metadata,
+            webhook_configuration_ids=webhook_configuration_ids,
             webhook_configurations=webhook_configurations,
             extra_headers=extra_headers,
             extra_query=extra_query,
