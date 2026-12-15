@@ -56,6 +56,13 @@ class ExtractV2Parameters(BaseModel):
     per_table_row.
     """
 
+    max_credits_per_page: Optional[int] = None
+    """The most Extract credits a Max effort job may bill per page, page price
+    included.
+
+    Requires effort 'max' on agentic_plus.
+    """
+
     max_pages: Optional[int] = None
     """Maximum number of pages to process. Omit for no limit."""
 
