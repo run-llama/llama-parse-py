@@ -107,7 +107,7 @@ class ParsingResource(SyncAPIResource):
         self,
         *,
         tier: Union[Literal["fast", "cost_effective", "agentic", "agentic_plus"], str],
-        version: Union[Literal["latest", "2026-12-14", "2026-12-07", "2026-11-30"], str],
+        version: Union[Literal["latest", "2026-12-15", "2026-12-14", "2026-11-30"], str],
         organization_id: Optional[str] | Omit = omit,
         project_id: Optional[str] | Omit = omit,
         agentic_options: Optional[parsing_create_params.AgenticOptions] | Omit = omit,
@@ -163,8 +163,8 @@ class ParsingResource(SyncAPIResource):
               Current `latest` by tier:
 
               - `fast`: `2026-11-30`
-              - `cost_effective`: `2026-12-07`
-              - `agentic`: `2026-12-07`
+              - `cost_effective`: `2026-12-15`
+              - `agentic`: `2026-12-15`
               - `agentic_plus`: `2026-12-14`
 
               Full list: `GET /api/v2/parse/versions`.
@@ -1033,7 +1033,7 @@ class AsyncParsingResource(AsyncAPIResource):
         self,
         *,
         tier: Union[Literal["fast", "cost_effective", "agentic", "agentic_plus"], str],
-        version: Union[Literal["latest", "2026-12-14", "2026-12-07", "2026-11-30"], str],
+        version: Union[Literal["latest", "2026-12-15", "2026-12-14", "2026-11-30"], str],
         organization_id: Optional[str] | Omit = omit,
         project_id: Optional[str] | Omit = omit,
         agentic_options: Optional[parsing_create_params.AgenticOptions] | Omit = omit,
@@ -1089,8 +1089,8 @@ class AsyncParsingResource(AsyncAPIResource):
               Current `latest` by tier:
 
               - `fast`: `2026-11-30`
-              - `cost_effective`: `2026-12-07`
-              - `agentic`: `2026-12-07`
+              - `cost_effective`: `2026-12-15`
+              - `agentic`: `2026-12-15`
               - `agentic_plus`: `2026-12-14`
 
               Full list: `GET /api/v2/parse/versions`.
