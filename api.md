@@ -284,6 +284,53 @@ Methods:
 - <code title="get /api/v2/projects">client.v2_projects.<a href="./src/llama_cloud/resources/v2_projects.py">list</a>(\*\*<a href="src/llama_cloud/types/v2_project_list_params.py">params</a>) -> <a href="./src/llama_cloud/types/v2_project_list_response.py">SyncPaginatedCursor[V2ProjectListResponse]</a></code>
 - <code title="get /api/v2/projects/{project_id}">client.v2_projects.<a href="./src/llama_cloud/resources/v2_projects.py">get</a>(project_id, \*\*<a href="src/llama_cloud/types/v2_project_get_params.py">params</a>) -> <a href="./src/llama_cloud/types/v2_project_get_response.py">V2ProjectGetResponse</a></code>
 
+# Organizations
+
+## Users
+
+Types:
+
+```python
+from llama_cloud.types.organizations import MemberAccess
+```
+
+Methods:
+
+- <code title="put /api/v2/organizations/{organization_id}/users/{user_id}/access">client.organizations.users.<a href="./src/llama_cloud/resources/organizations/users.py">set_access</a>(user_id, \*, organization_id, \*\*<a href="src/llama_cloud/types/organizations/user_set_access_params.py">params</a>) -> <a href="./src/llama_cloud/types/organizations/member_access.py">MemberAccess</a></code>
+
+## Grants
+
+Types:
+
+```python
+from llama_cloud.types.organizations import (
+    Grant,
+    InvitePrincipal,
+    OrganizationScope,
+    ProjectScope,
+    UserPrincipal,
+)
+```
+
+Methods:
+
+- <code title="post /api/v2/organizations/{organization_id}/grants">client.organizations.grants.<a href="./src/llama_cloud/resources/organizations/grants.py">create</a>(organization_id, \*\*<a href="src/llama_cloud/types/organizations/grant_create_params.py">params</a>) -> <a href="./src/llama_cloud/types/organizations/grant.py">Grant</a></code>
+- <code title="put /api/v2/organizations/{organization_id}/grants/{grant_id}">client.organizations.grants.<a href="./src/llama_cloud/resources/organizations/grants.py">update</a>(grant_id, \*, organization_id, \*\*<a href="src/llama_cloud/types/organizations/grant_update_params.py">params</a>) -> <a href="./src/llama_cloud/types/organizations/grant.py">Grant</a></code>
+- <code title="get /api/v2/organizations/{organization_id}/grants">client.organizations.grants.<a href="./src/llama_cloud/resources/organizations/grants.py">list</a>(organization_id, \*\*<a href="src/llama_cloud/types/organizations/grant_list_params.py">params</a>) -> <a href="./src/llama_cloud/types/organizations/grant.py">SyncPaginatedCursor[Grant]</a></code>
+- <code title="delete /api/v2/organizations/{organization_id}/grants/{grant_id}">client.organizations.grants.<a href="./src/llama_cloud/resources/organizations/grants.py">delete</a>(grant_id, \*, organization_id) -> None</code>
+
+# Roles
+
+Types:
+
+```python
+from llama_cloud.types import RoleDefinition, RoleListResponse
+```
+
+Methods:
+
+- <code title="get /api/v2/roles">client.roles.<a href="./src/llama_cloud/resources/roles.py">list</a>() -> <a href="./src/llama_cloud/types/role_list_response.py">RoleListResponse</a></code>
+
 # DataSinks
 
 Types:
