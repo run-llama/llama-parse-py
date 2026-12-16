@@ -31,6 +31,7 @@ __all__ = [
     "EmbeddingConfigManagedOpenAIEmbeddingConfig",
     "EmbeddingConfigManagedOpenAIEmbeddingConfigComponent",
     "ConfigHash",
+    "DeletionStatus",
     "EmbeddingModelConfig",
     "EmbeddingModelConfigEmbeddingConfig",
     "TransformConfig",
@@ -86,6 +87,16 @@ class ConfigHash(BaseModel):
 
     transform_config_hash: Optional[str] = None
     """Hash of the transform config."""
+
+
+class DeletionStatus(BaseModel):
+    """Progress of the current deletion while the pipeline still exists."""
+
+    state: Literal["DELETING", "FAILED", "RETRYING"]
+    """Deletion is in progress, retrying automatically, or blocked."""
+
+    reason: Optional[Literal["STORE_ACCESS", "STORE_CONNECTION", "UNKNOWN"]] = None
+    """Why deletion stopped, or null while deletion is in progress."""
 
 
 EmbeddingModelConfigEmbeddingConfig: TypeAlias = Annotated[
@@ -146,6 +157,9 @@ class Pipeline(BaseModel):
 
     data_sink: Optional[DataSink] = None
     """Schema for a data sink."""
+
+    deletion_status: Optional[DeletionStatus] = None
+    """Progress of the current deletion while the pipeline still exists."""
 
     embedding_model_config: Optional[EmbeddingModelConfig] = None
     """Schema for an embedding model config."""
