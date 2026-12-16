@@ -351,9 +351,10 @@ class OutputOptionsMarkdown(TypedDict, total=False):
     """Extract Word-style revisions and comments into structured page output"""
 
     inline_images: Optional[bool]
-    """
-    Embed images directly in markdown as base64 data URIs instead of extracting them
-    as separate files. Useful for self-contained markdown output
+    """Include Markdown image tags that reference the saved image files.
+
+    The files are saved as `layout` images; get their download URLs with
+    `expand=images_content_metadata`
     """
 
     tables: OutputOptionsMarkdownTables
@@ -541,13 +542,15 @@ class ProcessingControlTimeouts(TypedDict, total=False):
     base_in_seconds: Optional[int]
     """Base timeout for the job in seconds (max 7200 = 2 hours).
 
-    This is the minimum time allowed regardless of document size
+    This is the minimum time allowed regardless of document size. A value below 120
+    is treated as 120
     """
 
     extra_time_per_page_in_seconds: Optional[int]
     """Additional timeout per page in seconds (max 300 = 5 minutes).
 
-    Total timeout = base + (this value × page count)
+    Total timeout = base + (this value × page count). Applies only when
+    base_in_seconds is set
     """
 
 
