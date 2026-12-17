@@ -18,3 +18,6 @@ class ClassifyResult(BaseModel):
 
     type: Optional[str] = None
     """Matched rule type, or null if no rule matched"""
+
+    truncated: Optional[bool] = None
+    """True if the document was too long to read in full. Null if not recorded."""
