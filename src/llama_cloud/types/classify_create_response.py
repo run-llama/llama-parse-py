@@ -1,6 +1,6 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import Optional
+from typing import List, Optional
 from datetime import datetime
 from typing_extensions import Literal
 
@@ -8,7 +8,7 @@ from .._models import BaseModel
 from .classify_result import ClassifyResult
 from .classify_configuration import ClassifyConfiguration
 
-__all__ = ["ClassifyCreateResponse", "Usage"]
+__all__ = ["ClassifyCreateResponse", "Usage", "Warning"]
 
 
 class Usage(BaseModel):
@@ -30,6 +30,19 @@ class Usage(BaseModel):
 
     parse_credits: Optional[float] = None
     """Credits billed against the parse job Classify ran on the input file"""
+
+
+class Warning(BaseModel):
+    """Advisory finding about classify rules; the job still runs."""
+
+    code: Literal["catch_all_rule", "near_duplicate_description", "near_duplicate_type"]
+    """Rule that produced the warning."""
+
+    message: str
+    """What is ambiguous and how to fix it."""
+
+    rule_types: List[str]
+    """Types of the classify rules the warning concerns."""
 
 
 class ClassifyCreateResponse(BaseModel):
@@ -84,3 +97,6 @@ class ClassifyCreateResponse(BaseModel):
     `credits` stays null until both are recorded. A job run on a parse job you
     created bills only the classification: `parse_credits` is null.
     """
+
+    warnings: Optional[List[Warning]] = None
+    """Advisory findings about the rules this job uses; empty when none."""
