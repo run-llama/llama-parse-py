@@ -350,6 +350,17 @@ class OutputOptionsMarkdown(TypedDict, total=False):
     annotate_revisions: Optional[bool]
     """Extract Word-style revisions and comments into structured page output"""
 
+    charts_as_images: Optional[bool]
+    """
+    Show each chart as a Markdown image of its `layout` crop, with its description
+    as alt text
+    """
+
+    diagrams_as_images: Optional[bool]
+    """
+    Show transcribed diagrams as Markdown images with their descriptions as alt text
+    """
+
     inline_images: Optional[bool]
     """Include Markdown image tags that reference the saved image files.
 

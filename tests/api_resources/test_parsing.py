@@ -86,6 +86,8 @@ class TestParsing:
                     "annotate_line_numbers": True,
                     "annotate_links": True,
                     "annotate_revisions": True,
+                    "charts_as_images": True,
+                    "diagrams_as_images": True,
                     "inline_images": True,
                     "tables": {
                         "compact_markdown_tables": True,
@@ -607,6 +609,8 @@ class TestAsyncParsing:
                     "annotate_line_numbers": True,
                     "annotate_links": True,
                     "annotate_revisions": True,
+                    "charts_as_images": True,
+                    "diagrams_as_images": True,
                     "inline_images": True,
                     "tables": {
                         "compact_markdown_tables": True,
