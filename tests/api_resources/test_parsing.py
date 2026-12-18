@@ -72,6 +72,7 @@ class TestParsing:
                 },
                 "spreadsheet": {
                     "detect_sub_tables_in_sheets": True,
+                    "extract_cell_styles": True,
                     "force_formula_computation_in_sheets": True,
                     "include_hidden_sheets": True,
                 },
@@ -85,6 +86,8 @@ class TestParsing:
                     "annotate_line_numbers": True,
                     "annotate_links": True,
                     "annotate_revisions": True,
+                    "charts_as_images": True,
+                    "diagrams_as_images": True,
                     "inline_images": True,
                     "tables": {
                         "compact_markdown_tables": True,
@@ -592,6 +595,7 @@ class TestAsyncParsing:
                 },
                 "spreadsheet": {
                     "detect_sub_tables_in_sheets": True,
+                    "extract_cell_styles": True,
                     "force_formula_computation_in_sheets": True,
                     "include_hidden_sheets": True,
                 },
@@ -605,6 +609,8 @@ class TestAsyncParsing:
                     "annotate_line_numbers": True,
                     "annotate_links": True,
                     "annotate_revisions": True,
+                    "charts_as_images": True,
+                    "diagrams_as_images": True,
                     "inline_images": True,
                     "tables": {
                         "compact_markdown_tables": True,

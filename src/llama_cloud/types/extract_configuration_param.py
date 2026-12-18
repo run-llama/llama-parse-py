@@ -51,10 +51,15 @@ class ExtractConfigurationParam(TypedDict, total=False):
     extraction_target: Literal["per_doc", "per_page", "per_table_row"]
     """Deprecated.
 
-    Applies only to Agentic and Cost Effective versions 2.0 or earlier. Granularity
-    of extraction: per_doc returns one object per document, per_page returns one
-    object per page, per_table_row returns one object per table row. Agentic Plus
-    supports per_doc only.
+    Define repeating items as an array in data_schema instead of using per_page or
+    per_table_row.
+    """
+
+    max_credits_per_page: Optional[int]
+    """The most Extract credits a Max effort job may bill per page, page price
+    included.
+
+    Requires effort 'max' on agentic_plus.
     """
 
     max_pages: Optional[int]
@@ -102,7 +107,7 @@ class ExtractConfigurationParam(TypedDict, total=False):
     tier: Literal["agentic", "agentic_plus", "cost_effective", "turbo"]
     """
     Extract tier: cost_effective (5 credits/page), agentic (15 credits/page),
-    agentic_plus (50 credits/page), or turbo (35 credits/page)
+    agentic_plus (50 credits/page), or turbo (10 credits/page)
     """
 
     version: str

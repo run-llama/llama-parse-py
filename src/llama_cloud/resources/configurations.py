@@ -292,6 +292,9 @@ class ConfigurationsResource(SyncAPIResource):
         """
         Delete a product configuration.
 
+        Returns 409 and deletes nothing while the configuration is in use; the response
+        lists what uses it.
+
         Args:
           extra_headers: Send extra headers
 
@@ -583,6 +586,9 @@ class AsyncConfigurationsResource(AsyncAPIResource):
     ) -> None:
         """
         Delete a product configuration.
+
+        Returns 409 and deletes nothing while the configuration is in use; the response
+        lists what uses it.
 
         Args:
           extra_headers: Send extra headers

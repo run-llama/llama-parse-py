@@ -19,6 +19,13 @@ from ..types import (
 from .._types import Body, Omit, Query, Headers, NotGiven, SequenceNotStr, omit, not_given
 from .._utils import path_template, maybe_transform, async_maybe_transform
 from .._compat import cached_property
+from .._polling import (
+    DEFAULT_TIMEOUT,
+    BackoffStrategy,
+    poll_until_complete,
+    long_poll_request_options,
+    poll_until_complete_async,
+)
 from .._resource import SyncAPIResource, AsyncAPIResource
 from .._response import (
     to_raw_response_wrapper,
@@ -151,6 +158,210 @@ class SplitResource(SyncAPIResource):
                 ),
             ),
             cast_to=SplitCreateResponse,
+        )
+
+    def wait_for_completion(
+        self,
+        split_job_id: str,
+        *,
+        organization_id: Optional[str] | Omit = omit,
+        project_id: Optional[str] | Omit = omit,
+        polling_interval: float = 1.0,
+        max_interval: float = 5.0,
+        timeout: float = DEFAULT_TIMEOUT,
+        backoff: BackoffStrategy = "linear",
+        verbose: bool = False,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+    ) -> SplitGetResponse:
+        """
+        Wait for a split job to complete by polling until it reaches a terminal state.
+
+        Args:
+            split_job_id: The ID of the split job to wait for
+
+            organization_id: Optional organization ID
+
+            project_id: Optional project ID
+
+            polling_interval: Initial polling interval in seconds (default: 1.0)
+
+            max_interval: Maximum polling interval for backoff in seconds (default: 5.0)
+
+            timeout: Maximum time to wait in seconds (default: 2 hours)
+
+            backoff: Backoff strategy: "constant", "linear" (default), or "exponential"
+
+            verbose: Print progress indicators every 10 polls (default: False)
+
+            extra_headers: Send extra headers
+
+            extra_query: Add additional query parameters to the request
+
+            extra_body: Add additional JSON properties to the request
+
+        Returns:
+            The completed split job
+
+        Raises:
+            PollingTimeoutError: If the job doesn't complete within the timeout period
+
+            PollingError: If the job fails or is cancelled
+
+        Example:
+            ```python
+            from llama_cloud import LlamaCloud
+
+            client = LlamaCloud(api_key="...")
+
+            job = client.split.create(file_input="dfl-...", configuration_id="cfg-...")
+            completed_job = client.split.wait_for_completion(job.id, verbose=True)
+            print(completed_job.result)
+            ```
+        """
+        if not split_job_id:
+            raise ValueError(f"Expected a non-empty value for `split_job_id` but received {split_job_id!r}")
+
+        def get_status() -> SplitGetResponse:
+            return self.get(
+                split_job_id,
+                organization_id=organization_id,
+                project_id=project_id,
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+            )
+
+        def long_poll(hold: float) -> SplitGetResponse:
+            return self._get(
+                path_template("/api/v1/split/jobs/{split_job_id}/completion", split_job_id=split_job_id),
+                options=long_poll_request_options(
+                    hold,
+                    query=maybe_transform(
+                        {"organization_id": organization_id, "project_id": project_id},
+                        split_get_params.SplitGetParams,
+                    ),
+                    extra_headers=extra_headers,
+                    extra_query=extra_query,
+                    extra_body=extra_body,
+                ),
+                cast_to=SplitGetResponse,
+            )
+
+        def is_complete(job: SplitGetResponse) -> bool:
+            return job.status == "completed"
+
+        def is_error(job: SplitGetResponse) -> bool:
+            return job.status in ("failed", "cancelled")
+
+        def get_error_message(job: SplitGetResponse) -> str:
+            error_parts = [f"Job {split_job_id} failed with status: {job.status}"]
+            if job.error_message:
+                error_parts.append(f"Error: {job.error_message}")
+            return " | ".join(error_parts)
+
+        return poll_until_complete(
+            get_status_fn=get_status,
+            is_complete_fn=is_complete,
+            is_error_fn=is_error,
+            get_error_message_fn=get_error_message,
+            polling_interval=polling_interval,
+            max_interval=max_interval,
+            timeout=timeout,
+            backoff=backoff,
+            verbose=verbose,
+            long_poll_fn=long_poll,
+        )
+
+    def run(
+        self,
+        *,
+        file_input: str,
+        organization_id: Optional[str] | Omit = omit,
+        project_id: Optional[str] | Omit = omit,
+        configuration: Optional[split_create_params.Configuration] | Omit = omit,
+        configuration_id: Optional[str] | Omit = omit,
+        transaction_id: Optional[str] | Omit = omit,
+        webhook_configuration_ids: Optional[SequenceNotStr[str]] | Omit = omit,
+        webhook_configurations: Optional[Iterable[split_create_params.WebhookConfiguration]] | Omit = omit,
+        # Polling parameters
+        polling_interval: float = 1.0,
+        max_interval: float = 5.0,
+        polling_timeout: float = DEFAULT_TIMEOUT,
+        backoff: BackoffStrategy = "linear",
+        verbose: bool = False,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> SplitGetResponse:
+        """
+        Create a split job, wait for it to complete, and return the result.
+
+        This is a convenience method that combines create() and wait_for_completion()
+        into a single call for the most common end-to-end workflow.
+
+        Args:
+            file_input: File ID or parse job ID (`pjb-...`) to split.
+
+            configuration: Inline split configuration with categories and splitting strategy.
+
+            configuration_id: Saved split configuration ID (mutually exclusive with configuration).
+
+            transaction_id: Idempotency key scoped to the project.
+
+            webhook_configuration_ids: IDs of saved webhook configurations to notify for this job.
+
+            webhook_configurations: Outbound webhook endpoints to notify on job status changes.
+
+            polling_interval: Initial polling interval in seconds (default: 1.0).
+
+            max_interval: Maximum polling interval for backoff in seconds (default: 5.0).
+
+            polling_timeout: Maximum time to wait in seconds (default: 2 hours).
+
+            backoff: Backoff strategy: "constant", "linear" (default), or "exponential".
+
+            verbose: Print progress indicators every 10 polls (default: False).
+
+        Example:
+            ```python
+            result = client.split.run(
+                file_input="dfl-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+                configuration={"categories": [{"name": "invoice", "description": "..."}]},
+                verbose=True,
+            )
+            print(result.result)
+            ```
+        """
+        job = self.create(
+            file_input=file_input,
+            organization_id=organization_id,
+            project_id=project_id,
+            configuration=configuration,
+            configuration_id=configuration_id,
+            transaction_id=transaction_id,
+            webhook_configuration_ids=webhook_configuration_ids,
+            webhook_configurations=webhook_configurations,
+            extra_headers=extra_headers,
+            extra_query=extra_query,
+            extra_body=extra_body,
+            timeout=timeout,
+        )
+
+        return self.wait_for_completion(
+            job.id,
+            organization_id=organization_id,
+            project_id=project_id,
+            polling_interval=polling_interval,
+            max_interval=max_interval,
+            timeout=polling_timeout,
+            backoff=backoff,
+            verbose=verbose,
+            extra_headers=extra_headers,
+            extra_query=extra_query,
+            extra_body=extra_body,
         )
 
     def list(
@@ -536,6 +747,210 @@ class AsyncSplitResource(AsyncAPIResource):
                 ),
             ),
             cast_to=SplitCreateResponse,
+        )
+
+    async def wait_for_completion(
+        self,
+        split_job_id: str,
+        *,
+        organization_id: Optional[str] | Omit = omit,
+        project_id: Optional[str] | Omit = omit,
+        polling_interval: float = 1.0,
+        max_interval: float = 5.0,
+        timeout: float = DEFAULT_TIMEOUT,
+        backoff: BackoffStrategy = "linear",
+        verbose: bool = False,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+    ) -> SplitGetResponse:
+        """
+        Wait for a split job to complete by polling until it reaches a terminal state.
+
+        Args:
+            split_job_id: The ID of the split job to wait for
+
+            organization_id: Optional organization ID
+
+            project_id: Optional project ID
+
+            polling_interval: Initial polling interval in seconds (default: 1.0)
+
+            max_interval: Maximum polling interval for backoff in seconds (default: 5.0)
+
+            timeout: Maximum time to wait in seconds (default: 2 hours)
+
+            backoff: Backoff strategy: "constant", "linear" (default), or "exponential"
+
+            verbose: Print progress indicators every 10 polls (default: False)
+
+            extra_headers: Send extra headers
+
+            extra_query: Add additional query parameters to the request
+
+            extra_body: Add additional JSON properties to the request
+
+        Returns:
+            The completed split job
+
+        Raises:
+            PollingTimeoutError: If the job doesn't complete within the timeout period
+
+            PollingError: If the job fails or is cancelled
+
+        Example:
+            ```python
+            from llama_cloud import AsyncLlamaCloud
+
+            client = AsyncLlamaCloud(api_key="...")
+
+            job = await client.split.create(file_input="dfl-...", configuration_id="cfg-...")
+            completed_job = await client.split.wait_for_completion(job.id, verbose=True)
+            print(completed_job.result)
+            ```
+        """
+        if not split_job_id:
+            raise ValueError(f"Expected a non-empty value for `split_job_id` but received {split_job_id!r}")
+
+        async def get_status() -> SplitGetResponse:
+            return await self.get(
+                split_job_id,
+                organization_id=organization_id,
+                project_id=project_id,
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+            )
+
+        async def long_poll(hold: float) -> SplitGetResponse:
+            return await self._get(
+                path_template("/api/v1/split/jobs/{split_job_id}/completion", split_job_id=split_job_id),
+                options=long_poll_request_options(
+                    hold,
+                    query=await async_maybe_transform(
+                        {"organization_id": organization_id, "project_id": project_id},
+                        split_get_params.SplitGetParams,
+                    ),
+                    extra_headers=extra_headers,
+                    extra_query=extra_query,
+                    extra_body=extra_body,
+                ),
+                cast_to=SplitGetResponse,
+            )
+
+        def is_complete(job: SplitGetResponse) -> bool:
+            return job.status == "completed"
+
+        def is_error(job: SplitGetResponse) -> bool:
+            return job.status in ("failed", "cancelled")
+
+        def get_error_message(job: SplitGetResponse) -> str:
+            error_parts = [f"Job {split_job_id} failed with status: {job.status}"]
+            if job.error_message:
+                error_parts.append(f"Error: {job.error_message}")
+            return " | ".join(error_parts)
+
+        return await poll_until_complete_async(
+            get_status_fn=get_status,
+            is_complete_fn=is_complete,
+            is_error_fn=is_error,
+            get_error_message_fn=get_error_message,
+            polling_interval=polling_interval,
+            max_interval=max_interval,
+            timeout=timeout,
+            backoff=backoff,
+            verbose=verbose,
+            long_poll_fn=long_poll,
+        )
+
+    async def run(
+        self,
+        *,
+        file_input: str,
+        organization_id: Optional[str] | Omit = omit,
+        project_id: Optional[str] | Omit = omit,
+        configuration: Optional[split_create_params.Configuration] | Omit = omit,
+        configuration_id: Optional[str] | Omit = omit,
+        transaction_id: Optional[str] | Omit = omit,
+        webhook_configuration_ids: Optional[SequenceNotStr[str]] | Omit = omit,
+        webhook_configurations: Optional[Iterable[split_create_params.WebhookConfiguration]] | Omit = omit,
+        # Polling parameters
+        polling_interval: float = 1.0,
+        max_interval: float = 5.0,
+        polling_timeout: float = DEFAULT_TIMEOUT,
+        backoff: BackoffStrategy = "linear",
+        verbose: bool = False,
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> SplitGetResponse:
+        """
+        Create a split job, wait for it to complete, and return the result.
+
+        This is a convenience method that combines create() and wait_for_completion()
+        into a single call for the most common end-to-end workflow.
+
+        Args:
+            file_input: File ID or parse job ID (`pjb-...`) to split.
+
+            configuration: Inline split configuration with categories and splitting strategy.
+
+            configuration_id: Saved split configuration ID (mutually exclusive with configuration).
+
+            transaction_id: Idempotency key scoped to the project.
+
+            webhook_configuration_ids: IDs of saved webhook configurations to notify for this job.
+
+            webhook_configurations: Outbound webhook endpoints to notify on job status changes.
+
+            polling_interval: Initial polling interval in seconds (default: 1.0).
+
+            max_interval: Maximum polling interval for backoff in seconds (default: 5.0).
+
+            polling_timeout: Maximum time to wait in seconds (default: 2 hours).
+
+            backoff: Backoff strategy: "constant", "linear" (default), or "exponential".
+
+            verbose: Print progress indicators every 10 polls (default: False).
+
+        Example:
+            ```python
+            result = await client.split.run(
+                file_input="dfl-aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+                configuration={"categories": [{"name": "invoice", "description": "..."}]},
+                verbose=True,
+            )
+            print(result.result)
+            ```
+        """
+        job = await self.create(
+            file_input=file_input,
+            organization_id=organization_id,
+            project_id=project_id,
+            configuration=configuration,
+            configuration_id=configuration_id,
+            transaction_id=transaction_id,
+            webhook_configuration_ids=webhook_configuration_ids,
+            webhook_configurations=webhook_configurations,
+            extra_headers=extra_headers,
+            extra_query=extra_query,
+            extra_body=extra_body,
+            timeout=timeout,
+        )
+
+        return await self.wait_for_completion(
+            job.id,
+            organization_id=organization_id,
+            project_id=project_id,
+            polling_interval=polling_interval,
+            max_interval=max_interval,
+            timeout=polling_timeout,
+            backoff=backoff,
+            verbose=verbose,
+            extra_headers=extra_headers,
+            extra_query=extra_query,
+            extra_body=extra_body,
         )
 
     def list(

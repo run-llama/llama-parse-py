@@ -22,5 +22,11 @@ class ImageItem(BaseModel):
     bbox: Optional[List[BBox]] = None
     """List of bounding boxes"""
 
+    description: Optional[str] = None
+    """
+    Agentic Max: a short generated description of the chart or diagram this image
+    holds. Model-written, not printed on the page; absent when not generated
+    """
+
     type: Optional[Literal["image"]] = None
     """Image item type"""

@@ -19,6 +19,13 @@ class CodeItem(BaseModel):
     bbox: Optional[List[BBox]] = None
     """List of bounding boxes"""
 
+    description: Optional[str] = None
+    """
+    Agentic Max: a short generated description of the Mermaid diagram this code
+    block holds, when no image item surrounds it. Model-written, not printed on the
+    page; absent when not generated
+    """
+
     language: Optional[str] = None
     """Programming language identifier"""
 

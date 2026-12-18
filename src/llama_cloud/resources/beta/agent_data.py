@@ -252,8 +252,8 @@ class AgentDataResource(SyncAPIResource):
 
           offset: The offset to start from. If not provided, the first page is returned
 
-          order_by: A comma-separated list of fields to order by, sorted in ascending order. Use
-              'field_name desc' to specify descending order.
+          order_by: Comma-separated group_by fields to sort groups by; append ' desc' for
+              descending.
 
           page_size: The maximum number of items to return. The service may return fewer than this
               value. If unspecified, a default page size will be used. The maximum value is
@@ -711,8 +711,8 @@ class AsyncAgentDataResource(AsyncAPIResource):
 
           offset: The offset to start from. If not provided, the first page is returned
 
-          order_by: A comma-separated list of fields to order by, sorted in ascending order. Use
-              'field_name desc' to specify descending order.
+          order_by: Comma-separated group_by fields to sort groups by; append ' desc' for
+              descending.
 
           page_size: The maximum number of items to return. The service may return fewer than this
               value. If unspecified, a default page size will be used. The maximum value is

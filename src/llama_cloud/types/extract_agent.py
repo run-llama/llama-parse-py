@@ -54,7 +54,11 @@ class Config(BaseModel):
     """The extraction mode specified (FAST, BALANCED, MULTIMODAL, PREMIUM)."""
 
     extraction_target: Optional[Literal["PER_DOC", "PER_PAGE", "PER_TABLE_ROW"]] = None
-    """The extraction target specified."""
+    """Deprecated.
+
+    Define repeating items as an array in data_schema instead of using PER_PAGE or
+    PER_TABLE_ROW.
+    """
 
     high_resolution_mode: Optional[bool] = None
     """Whether to use high resolution mode for the extraction."""
