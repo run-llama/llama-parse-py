@@ -115,7 +115,7 @@ class ParsingResource(SyncAPIResource):
         configuration_id: Optional[str] | Omit = omit,
         crop_box: parsing_create_params.CropBox | Omit = omit,
         disable_cache: Optional[bool] | Omit = omit,
-        fast_options: Optional[object] | Omit = omit,
+        fast_options: Optional[parsing_create_params.FastOptions] | Omit = omit,
         upload_file: Optional[FileTypes] | Omit = omit,
         file_id: Optional[str] | Omit = omit,
         http_proxy: Optional[str] | Omit = omit,
@@ -192,8 +192,7 @@ class ParsingResource(SyncAPIResource):
 
               Fast tier uses deterministic algorithms for text extraction without AI
               enhancement. It's the fastest and most cost-effective option, best suited for
-              simple documents with standard layouts. Currently has no configurable options
-              but reserved for future expansion.
+              simple documents with standard layouts.
 
           file_id: ID of an existing file in the project to parse. Mutually exclusive with
               source_url
@@ -1041,7 +1040,7 @@ class AsyncParsingResource(AsyncAPIResource):
         configuration_id: Optional[str] | Omit = omit,
         crop_box: parsing_create_params.CropBox | Omit = omit,
         disable_cache: Optional[bool] | Omit = omit,
-        fast_options: Optional[object] | Omit = omit,
+        fast_options: Optional[parsing_create_params.FastOptions] | Omit = omit,
         upload_file: Optional[FileTypes] | Omit = omit,
         file_id: Optional[str] | Omit = omit,
         http_proxy: Optional[str] | Omit = omit,
@@ -1118,8 +1117,7 @@ class AsyncParsingResource(AsyncAPIResource):
 
               Fast tier uses deterministic algorithms for text extraction without AI
               enhancement. It's the fastest and most cost-effective option, best suited for
-              simple documents with standard layouts. Currently has no configurable options
-              but reserved for future expansion.
+              simple documents with standard layouts.
 
           file_id: ID of an existing file in the project to parse. Mutually exclusive with
               source_url

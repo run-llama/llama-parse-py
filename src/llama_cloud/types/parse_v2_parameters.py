@@ -10,6 +10,7 @@ __all__ = [
     "ParseV2Parameters",
     "AgenticOptions",
     "CropBox",
+    "FastOptions",
     "InputOptions",
     "InputOptionsHTML",
     "InputOptionsImage",
@@ -82,6 +83,21 @@ class CropBox(BaseModel):
     """Top boundary as ratio (0-1).
 
     0=top edge, 1=bottom edge. Content above this line is excluded
+    """
+
+
+class FastOptions(BaseModel):
+    """Options for fast tier parsing (rule-based, no AI).
+
+    Fast tier uses deterministic algorithms for text extraction without AI enhancement.
+    It's the fastest and most cost-effective option, best suited for simple documents
+    with standard layouts.
+    """
+
+    preserve_typographic_punctuation: Optional[bool] = None
+    """
+    Keep curly quotes, dashes and minus signs from the PDF text layer instead of
+    ASCII forms.
     """
 
 
@@ -918,13 +934,12 @@ class ParseV2Parameters(BaseModel):
     Use when document content may have changed or you need fresh results
     """
 
-    fast_options: Optional[object] = None
+    fast_options: Optional[FastOptions] = None
     """Options for fast tier parsing (rule-based, no AI).
 
     Fast tier uses deterministic algorithms for text extraction without AI
     enhancement. It's the fastest and most cost-effective option, best suited for
-    simple documents with standard layouts. Currently has no configurable options
-    but reserved for future expansion.
+    simple documents with standard layouts.
     """
 
     input_options: Optional[InputOptions] = None

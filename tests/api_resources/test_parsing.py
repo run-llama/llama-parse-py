@@ -54,7 +54,7 @@ class TestParsing:
                 "top": 0,
             },
             disable_cache=True,
-            fast_options={},
+            fast_options={"preserve_typographic_punctuation": True},
             file_id="file_id",
             http_proxy="https:",
             input_options={
@@ -577,7 +577,7 @@ class TestAsyncParsing:
                 "top": 0,
             },
             disable_cache=True,
-            fast_options={},
+            fast_options={"preserve_typographic_punctuation": True},
             file_id="file_id",
             http_proxy="https:",
             input_options={

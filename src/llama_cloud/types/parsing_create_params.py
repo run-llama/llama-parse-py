@@ -12,6 +12,7 @@ __all__ = [
     "ParsingCreateParams",
     "AgenticOptions",
     "CropBox",
+    "FastOptions",
     "InputOptions",
     "InputOptionsHTML",
     "InputOptionsImage",
@@ -99,13 +100,12 @@ class ParsingCreateParams(TypedDict, total=False):
     Use when document content may have changed or you need fresh results
     """
 
-    fast_options: Optional[object]
+    fast_options: Optional[FastOptions]
     """Options for fast tier parsing (rule-based, no AI).
 
     Fast tier uses deterministic algorithms for text extraction without AI
     enhancement. It's the fastest and most cost-effective option, best suited for
-    simple documents with standard layouts. Currently has no configurable options
-    but reserved for future expansion.
+    simple documents with standard layouts.
     """
 
     file_id: Optional[str]
@@ -199,6 +199,21 @@ class CropBox(TypedDict, total=False):
     """Top boundary as ratio (0-1).
 
     0=top edge, 1=bottom edge. Content above this line is excluded
+    """
+
+
+class FastOptions(TypedDict, total=False):
+    """Options for fast tier parsing (rule-based, no AI).
+
+    Fast tier uses deterministic algorithms for text extraction without AI enhancement.
+    It's the fastest and most cost-effective option, best suited for simple documents
+    with standard layouts.
+    """
+
+    preserve_typographic_punctuation: bool
+    """
+    Keep curly quotes, dashes and minus signs from the PDF text layer instead of
+    ASCII forms.
     """
 
 
