@@ -94,8 +94,8 @@ class IndexesResource(SyncAPIResource):
               screenshots; ['items'] stores structured items with bounding boxes. Omit or pass
               an empty list to skip attachments.
 
-          sync_frequency: How often to re-run the sync. One of: manual, daily, on_source_change. Defaults
-              to manual.
+          sync_frequency: How often to re-run the sync. One of: manual, on_source_change. Defaults to
+              manual.
 
           vector_target: Vector export destination for the index. 'DEFAULT' exports to the managed vector
               DB destination resolved from configuration. 'DISABLED' skips vector export — the
@@ -440,8 +440,8 @@ class AsyncIndexesResource(AsyncAPIResource):
               screenshots; ['items'] stores structured items with bounding boxes. Omit or pass
               an empty list to skip attachments.
 
-          sync_frequency: How often to re-run the sync. One of: manual, daily, on_source_change. Defaults
-              to manual.
+          sync_frequency: How often to re-run the sync. One of: manual, on_source_change. Defaults to
+              manual.
 
           vector_target: Vector export destination for the index. 'DEFAULT' exports to the managed vector
               DB destination resolved from configuration. 'DISABLED' skips vector export — the
