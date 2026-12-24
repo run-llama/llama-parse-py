@@ -105,6 +105,7 @@ class TestFiles:
     def test_method_list_with_all_params(self, client: LlamaCloud) -> None:
         file = client.beta.directories.files.list(
             directory_id="directory_id",
+            directory_file_ids=["string"],
             display_name="display_name",
             display_name_contains="display_name_contains",
             expand=["string", "string"],
@@ -488,6 +489,7 @@ class TestAsyncFiles:
     async def test_method_list_with_all_params(self, async_client: AsyncLlamaCloud) -> None:
         file = await async_client.beta.directories.files.list(
             directory_id="directory_id",
+            directory_file_ids=["string"],
             display_name="display_name",
             display_name_contains="display_name_contains",
             expand=["string", "string"],

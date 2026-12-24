@@ -13,6 +13,9 @@ __all__ = ["FileListParams"]
 
 
 class FileListParams(TypedDict, total=False):
+    directory_file_ids: Optional[SequenceNotStr[str]]
+    """Filter by specific directory file IDs (max 200)."""
+
     display_name: Optional[str]
 
     display_name_contains: Optional[str]
