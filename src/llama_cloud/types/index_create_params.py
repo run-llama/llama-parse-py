@@ -45,7 +45,7 @@ class IndexCreateParams(TypedDict, total=False):
     sync_frequency: str
     """How often to re-run the sync.
 
-    One of: manual, daily, on_source_change. Defaults to manual.
+    One of: manual, on_source_change. Defaults to manual.
     """
 
     vector_target: Literal["DEFAULT", "DISABLED"]

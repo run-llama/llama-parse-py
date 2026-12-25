@@ -147,6 +147,7 @@ class FilesResource(SyncAPIResource):
         self,
         directory_id: str,
         *,
+        directory_file_ids: Optional[SequenceNotStr[str]] | Omit = omit,
         display_name: Optional[str] | Omit = omit,
         display_name_contains: Optional[str] | Omit = omit,
         expand: Optional[SequenceNotStr[str]] | Omit = omit,
@@ -171,6 +172,8 @@ class FilesResource(SyncAPIResource):
         pagination.
 
         Args:
+          directory_file_ids: Filter by specific directory file IDs (max 200).
+
           expand: Fields to expand on each directory file.
 
           updated_at_on_or_after: Include items updated at or after this timestamp (inclusive)
@@ -197,6 +200,7 @@ class FilesResource(SyncAPIResource):
                 timeout=timeout,
                 query=maybe_transform(
                     {
+                        "directory_file_ids": directory_file_ids,
                         "display_name": display_name,
                         "display_name_contains": display_name_contains,
                         "expand": expand,
@@ -568,6 +572,7 @@ class AsyncFilesResource(AsyncAPIResource):
         self,
         directory_id: str,
         *,
+        directory_file_ids: Optional[SequenceNotStr[str]] | Omit = omit,
         display_name: Optional[str] | Omit = omit,
         display_name_contains: Optional[str] | Omit = omit,
         expand: Optional[SequenceNotStr[str]] | Omit = omit,
@@ -592,6 +597,8 @@ class AsyncFilesResource(AsyncAPIResource):
         pagination.
 
         Args:
+          directory_file_ids: Filter by specific directory file IDs (max 200).
+
           expand: Fields to expand on each directory file.
 
           updated_at_on_or_after: Include items updated at or after this timestamp (inclusive)
@@ -618,6 +625,7 @@ class AsyncFilesResource(AsyncAPIResource):
                 timeout=timeout,
                 query=maybe_transform(
                     {
+                        "directory_file_ids": directory_file_ids,
                         "display_name": display_name,
                         "display_name_contains": display_name_contains,
                         "expand": expand,

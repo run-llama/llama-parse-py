@@ -40,6 +40,7 @@ if TYPE_CHECKING:
         chat,
         alpha,
         files,
+        roles,
         split,
         batches,
         extract,
@@ -53,12 +54,14 @@ if TYPE_CHECKING:
         retrievers,
         v2_projects,
         data_sources,
+        organizations,
         configurations,
         webhook_configs,
         extraction_agents,
     )
     from .resources.chat import ChatResource, AsyncChatResource
     from .resources.files import FilesResource, AsyncFilesResource
+    from .resources.roles import RolesResource, AsyncRolesResource
     from .resources.split import SplitResource, AsyncSplitResource
     from .resources.batches import BatchesResource, AsyncBatchesResource
     from .resources.indexes import IndexesResource, AsyncIndexesResource
@@ -77,6 +80,7 @@ if TYPE_CHECKING:
     from .resources.extraction_agents import ExtractionAgentsResource, AsyncExtractionAgentsResource
     from .resources.pipelines.pipelines import PipelinesResource, AsyncPipelinesResource
     from .resources.retrievers.retrievers import RetrieversResource, AsyncRetrieversResource
+    from .resources.organizations.organizations import OrganizationsResource, AsyncOrganizationsResource
 
 __all__ = [
     "Timeout",
@@ -213,6 +217,18 @@ class LlamaCloud(SyncAPIClient):
         from .resources.v2_projects import V2ProjectsResource
 
         return V2ProjectsResource(self)
+
+    @cached_property
+    def organizations(self) -> OrganizationsResource:
+        from .resources.organizations import OrganizationsResource
+
+        return OrganizationsResource(self)
+
+    @cached_property
+    def roles(self) -> RolesResource:
+        from .resources.roles import RolesResource
+
+        return RolesResource(self)
 
     @cached_property
     def data_sinks(self) -> DataSinksResource:
@@ -512,6 +528,18 @@ class AsyncLlamaCloud(AsyncAPIClient):
         return AsyncV2ProjectsResource(self)
 
     @cached_property
+    def organizations(self) -> AsyncOrganizationsResource:
+        from .resources.organizations import AsyncOrganizationsResource
+
+        return AsyncOrganizationsResource(self)
+
+    @cached_property
+    def roles(self) -> AsyncRolesResource:
+        from .resources.roles import AsyncRolesResource
+
+        return AsyncRolesResource(self)
+
+    @cached_property
     def data_sinks(self) -> AsyncDataSinksResource:
         from .resources.data_sinks import AsyncDataSinksResource
 
@@ -751,6 +779,18 @@ class LlamaCloudWithRawResponse:
         return V2ProjectsResourceWithRawResponse(self._client.v2_projects)
 
     @cached_property
+    def organizations(self) -> organizations.OrganizationsResourceWithRawResponse:
+        from .resources.organizations import OrganizationsResourceWithRawResponse
+
+        return OrganizationsResourceWithRawResponse(self._client.organizations)
+
+    @cached_property
+    def roles(self) -> roles.RolesResourceWithRawResponse:
+        from .resources.roles import RolesResourceWithRawResponse
+
+        return RolesResourceWithRawResponse(self._client.roles)
+
+    @cached_property
     def data_sinks(self) -> data_sinks.DataSinksResourceWithRawResponse:
         from .resources.data_sinks import DataSinksResourceWithRawResponse
 
@@ -876,6 +916,18 @@ class AsyncLlamaCloudWithRawResponse:
         from .resources.v2_projects import AsyncV2ProjectsResourceWithRawResponse
 
         return AsyncV2ProjectsResourceWithRawResponse(self._client.v2_projects)
+
+    @cached_property
+    def organizations(self) -> organizations.AsyncOrganizationsResourceWithRawResponse:
+        from .resources.organizations import AsyncOrganizationsResourceWithRawResponse
+
+        return AsyncOrganizationsResourceWithRawResponse(self._client.organizations)
+
+    @cached_property
+    def roles(self) -> roles.AsyncRolesResourceWithRawResponse:
+        from .resources.roles import AsyncRolesResourceWithRawResponse
+
+        return AsyncRolesResourceWithRawResponse(self._client.roles)
 
     @cached_property
     def data_sinks(self) -> data_sinks.AsyncDataSinksResourceWithRawResponse:
@@ -1005,6 +1057,18 @@ class LlamaCloudWithStreamedResponse:
         return V2ProjectsResourceWithStreamingResponse(self._client.v2_projects)
 
     @cached_property
+    def organizations(self) -> organizations.OrganizationsResourceWithStreamingResponse:
+        from .resources.organizations import OrganizationsResourceWithStreamingResponse
+
+        return OrganizationsResourceWithStreamingResponse(self._client.organizations)
+
+    @cached_property
+    def roles(self) -> roles.RolesResourceWithStreamingResponse:
+        from .resources.roles import RolesResourceWithStreamingResponse
+
+        return RolesResourceWithStreamingResponse(self._client.roles)
+
+    @cached_property
     def data_sinks(self) -> data_sinks.DataSinksResourceWithStreamingResponse:
         from .resources.data_sinks import DataSinksResourceWithStreamingResponse
 
@@ -1130,6 +1194,18 @@ class AsyncLlamaCloudWithStreamedResponse:
         from .resources.v2_projects import AsyncV2ProjectsResourceWithStreamingResponse
 
         return AsyncV2ProjectsResourceWithStreamingResponse(self._client.v2_projects)
+
+    @cached_property
+    def organizations(self) -> organizations.AsyncOrganizationsResourceWithStreamingResponse:
+        from .resources.organizations import AsyncOrganizationsResourceWithStreamingResponse
+
+        return AsyncOrganizationsResourceWithStreamingResponse(self._client.organizations)
+
+    @cached_property
+    def roles(self) -> roles.AsyncRolesResourceWithStreamingResponse:
+        from .resources.roles import AsyncRolesResourceWithStreamingResponse
+
+        return AsyncRolesResourceWithStreamingResponse(self._client.roles)
 
     @cached_property
     def data_sinks(self) -> data_sinks.AsyncDataSinksResourceWithStreamingResponse:

@@ -418,7 +418,7 @@ class PipelinesResource(SyncAPIResource):
               This allows users to choose between Splade and BM25 models for sparse retrieval
               in managed data sinks.
 
-          status: Status of the pipeline deployment.
+          status: Ignored; the server sets the pipeline's status.
 
           transform_config: Configuration for the transformation.
 
@@ -1129,7 +1129,7 @@ class AsyncPipelinesResource(AsyncAPIResource):
               This allows users to choose between Splade and BM25 models for sparse retrieval
               in managed data sinks.
 
-          status: Status of the pipeline deployment.
+          status: Ignored; the server sets the pipeline's status.
 
           transform_config: Configuration for the transformation.
 

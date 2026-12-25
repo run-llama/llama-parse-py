@@ -306,8 +306,8 @@ class DataSinksResource(SyncAPIResource):
         List the data sinks in a project, newest first.
 
         Args:
-          include_total: Return `total_size`, a count of every row matching the filter. It is a second
-              query on every page, so it is off unless asked for.
+          include_total: Include `total_size`, the count of matching items. Adds latency, so leave it off
+              unless you need it.
 
           page_size: Number of items per page
 
@@ -620,8 +620,8 @@ class AsyncDataSinksResource(AsyncAPIResource):
         List the data sinks in a project, newest first.
 
         Args:
-          include_total: Return `total_size`, a count of every row matching the filter. It is a second
-              query on every page, so it is off unless asked for.
+          include_total: Include `total_size`, the count of matching items. Adds latency, so leave it off
+              unless you need it.
 
           page_size: Number of items per page
 

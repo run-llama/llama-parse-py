@@ -76,6 +76,7 @@ from .fail_page_mode import FailPageMode as FailPageMode
 from .form_list_item import FormListItem as FormListItem
 from .retrieval_mode import RetrievalMode as RetrievalMode
 from .classify_result import ClassifyResult as ClassifyResult
+from .role_definition import RoleDefinition as RoleDefinition
 from .batch_get_params import BatchGetParams as BatchGetParams
 from .chat_list_params import ChatListParams as ChatListParams
 from .cohere_embedding import CohereEmbedding as CohereEmbedding
@@ -107,6 +108,7 @@ from .parsing_get_params import ParsingGetParams as ParsingGetParams
 from .pipeline_list_item import PipelineListItem as PipelineListItem
 from .project_get_params import ProjectGetParams as ProjectGetParams
 from .retriever_pipeline import RetrieverPipeline as RetrieverPipeline
+from .role_list_response import RoleListResponse as RoleListResponse
 from .split_get_response import SplitGetResponse as SplitGetResponse
 from .untyped_parameters import UntypedParameters as UntypedParameters
 from .batch_cancel_params import BatchCancelParams as BatchCancelParams

@@ -10,6 +10,7 @@ __all__ = [
     "ParseV2Parameters",
     "AgenticOptions",
     "CropBox",
+    "FastOptions",
     "InputOptions",
     "InputOptionsHTML",
     "InputOptionsImage",
@@ -85,6 +86,21 @@ class CropBox(BaseModel):
     """
 
 
+class FastOptions(BaseModel):
+    """Options for fast tier parsing (rule-based, no AI).
+
+    Fast tier uses deterministic algorithms for text extraction without AI enhancement.
+    It's the fastest and most cost-effective option, best suited for simple documents
+    with standard layouts.
+    """
+
+    preserve_typographic_punctuation: Optional[bool] = None
+    """
+    Keep curly quotes, dashes and minus signs from the PDF text layer instead of
+    ASCII forms.
+    """
+
+
 class InputOptionsHTML(BaseModel):
     """HTML/web page parsing options (applies to .html, .htm files)"""
 
@@ -148,6 +164,15 @@ class InputOptionsSpreadsheet(BaseModel):
     rows/columns
     """
 
+    extract_cell_styles: Optional[bool] = None
+    """Keep cell styling from .xlsx, .xlsm and .xls sheets.
+
+    Bold, italic, strikethrough and underline are marked in table cells: &lt;b&gt;,
+    &lt;i&gt;, &lt;s&gt;, &lt;u&gt; in HTML tables, which also carry text and
+    background colors as the cell's style, and \\**_, _, ~~, &lt;u&gt; in Markdown
+    tables. Every styled cell is also listed on table items as cell_styles
+    """
+
     force_formula_computation_in_sheets: Optional[bool] = None
     """Compute formula results instead of extracting formula text.
 
@@ -205,7 +230,9 @@ class OutputOptionsMarkdownTables(BaseModel):
     """Output tables as markdown pipe tables instead of HTML &lt;table&gt; tags.
 
     Markdown tables are simpler but cannot represent complex structures like merged
-    cells
+    cells. On the `fast` tier and for uploaded Markdown files, tables can be pipe
+    tables even when this is `false` or unset. Ignored when `tables_as_spreadsheet`
+    is enabled
     """
 
 
@@ -224,10 +251,22 @@ class OutputOptionsMarkdown(BaseModel):
     annotate_revisions: Optional[bool] = None
     """Extract Word-style revisions and comments into structured page output"""
 
-    inline_images: Optional[bool] = None
+    charts_as_images: Optional[bool] = None
     """
-    Embed images directly in markdown as base64 data URIs instead of extracting them
-    as separate files. Useful for self-contained markdown output
+    Show each chart as a Markdown image of its `layout` crop, with its description
+    as alt text
+    """
+
+    diagrams_as_images: Optional[bool] = None
+    """
+    Show transcribed diagrams as Markdown images with their descriptions as alt text
+    """
+
+    inline_images: Optional[bool] = None
+    """Include Markdown image tags that reference the saved image files.
+
+    The files are saved as `layout` images; get their download URLs with
+    `expand=images_content_metadata`
     """
 
     tables: Optional[OutputOptionsMarkdownTables] = None
@@ -415,13 +454,15 @@ class ProcessingControlTimeouts(BaseModel):
     base_in_seconds: Optional[int] = None
     """Base timeout for the job in seconds (max 7200 = 2 hours).
 
-    This is the minimum time allowed regardless of document size
+    This is the minimum time allowed regardless of document size. A value below 120
+    is treated as 120
     """
 
     extra_time_per_page_in_seconds: Optional[int] = None
     """Additional timeout per page in seconds (max 300 = 5 minutes).
 
-    Total timeout = base + (this value × page count)
+    Total timeout = base + (this value × page count). Applies only when
+    base_in_seconds is set
     """
 
 
@@ -529,7 +570,7 @@ class ProcessingOptionsAutoModeConfigurationParsingConf(BaseModel):
     tier: Optional[Literal["agentic", "agentic_plus", "cost_effective", "fast"]] = None
     """Override the parsing tier for matched pages. Must be paired with version"""
 
-    version: Union[Literal["latest", "2026-12-01", "2026-11-30"], str, None] = None
+    version: Union[Literal["latest", "2026-12-15", "2026-12-14", "2026-11-30"], str, None] = None
     """Version for the override tier.
 
     Required when `tier` is set. Use `latest`, or pin one of that tier's dated
@@ -538,9 +579,9 @@ class ProcessingOptionsAutoModeConfigurationParsingConf(BaseModel):
     Current `latest` by tier:
 
     - `fast`: `2026-11-30`
-    - `cost_effective`: `2026-12-01`
-    - `agentic`: `2026-12-01`
-    - `agentic_plus`: `2026-11-30`
+    - `cost_effective`: `2026-12-15`
+    - `agentic`: `2026-12-15`
+    - `agentic_plus`: `2026-12-14`
 
     Full list: `GET /api/v2/parse/versions`.
     """
@@ -855,7 +896,7 @@ class ParseV2Parameters(BaseModel):
     highest accuracy)
     """
 
-    version: Union[Literal["latest", "2026-12-01", "2026-11-30"], str]
+    version: Union[Literal["latest", "2026-12-15", "2026-12-14", "2026-11-30"], str]
     """Version for the selected tier.
 
     Use `latest`, or pin one of that tier's dated versions.
@@ -863,9 +904,9 @@ class ParseV2Parameters(BaseModel):
     Current `latest` by tier:
 
     - `fast`: `2026-11-30`
-    - `cost_effective`: `2026-12-01`
-    - `agentic`: `2026-12-01`
-    - `agentic_plus`: `2026-11-30`
+    - `cost_effective`: `2026-12-15`
+    - `agentic`: `2026-12-15`
+    - `agentic_plus`: `2026-12-14`
 
     Full list: `GET /api/v2/parse/versions`.
     """
@@ -895,13 +936,12 @@ class ParseV2Parameters(BaseModel):
     Use when document content may have changed or you need fresh results
     """
 
-    fast_options: Optional[object] = None
+    fast_options: Optional[FastOptions] = None
     """Options for fast tier parsing (rule-based, no AI).
 
     Fast tier uses deterministic algorithms for text extraction without AI
     enhancement. It's the fastest and most cost-effective option, best suited for
-    simple documents with standard layouts. Currently has no configurable options
-    but reserved for future expansion.
+    simple documents with standard layouts.
     """
 
     input_options: Optional[InputOptions] = None

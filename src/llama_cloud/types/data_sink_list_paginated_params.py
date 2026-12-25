@@ -10,9 +10,9 @@ __all__ = ["DataSinkListPaginatedParams"]
 
 class DataSinkListPaginatedParams(TypedDict, total=False):
     include_total: bool
-    """Return `total_size`, a count of every row matching the filter.
+    """Include `total_size`, the count of matching items.
 
-    It is a second query on every page, so it is off unless asked for.
+    Adds latency, so leave it off unless you need it.
     """
 
     organization_id: Optional[str]
